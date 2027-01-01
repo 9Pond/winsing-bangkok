@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0c16"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="วินซิ่ง"><meta name="format-detection" content="telephone=no">
+<title>วินซิ่งกรุงเทพ</title>
+<meta name="claude:search" content="เกมขับมอเตอร์ไซค์ 3D บนแผนที่จริงของกรุงเทพ จากอารีย์ถึงวัดอรุณ มุดรถติดไปส่งผู้โดยสารให้ทันเวลา มีคนขับเมาและเหตุการณ์ข้างทาง A 3D Bangkok motorcycle taxi game on real OpenStreetMap streets at dusk, with dense traffic jams, minimap and street events; keyboard or touch.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#1b2a3a;color:#fff;color-scheme:dark;font:16px/1.5 Kanit,"Sukhumvit Set",Thonburi,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.hide{display:none!important}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+/* ป้ายถนนสีน้ำเงิน */
+#sign{background:#0b4fa0;border:3px solid #fff;border-radius:10px;padding:6px 14px 9px;max-width:min(46vw,340px);box-shadow:0 4px 14px #0006}
+#dest{font-weight:600;font-size:clamp(15px,2.4vw,21px);line-height:1.25}
+#left{font-size:14px}
+#bar{height:6px;border-radius:3px;background:#ffffff40;margin-top:4px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffd23c}
+#time{text-align:center;font-weight:800;font-size:clamp(38px,7vw,62px);line-height:1;text-shadow:0 3px 10px #000a;font-variant-numeric:tabular-nums}
+#time.low{color:#ff5a47}
+/* มิเตอร์ค่าโดยสาร */
+#meter{background:#140c0a;border:3px solid #3b3532;border-radius:10px;padding:5px 14px;text-align:right;box-shadow:0 4px 14px #0006}
+#cash{color:#ff4b33;font-weight:800;font-size:clamp(17px,2.4vw,22px);line-height:1.15;font-variant-numeric:tabular-nums}
+#score{color:#fff;font-weight:800;font-size:clamp(26px,4.2vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+#combo{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));color:#ffd23c;font-weight:800;font-size:21px;text-align:right;text-shadow:0 2px 6px #000c;opacity:0;transition:opacity .2s}#combo i{display:block;height:5px;border-radius:3px;background:#ffd23c;margin:3px 0 0 auto}
+#pops b{position:absolute;top:56%;transform:translate(-50%,0);font-weight:800;font-size:clamp(18px,2.6vw,26px);color:#fff;text-shadow:0 2px 0 #000a,0 0 10px #000a;white-space:nowrap;opacity:0}#pops .neg{color:#ff7a66}#pops .go2{animation:pop 1s ease-out}@keyframes pop{0%{opacity:0;margin-top:14px}15%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-64px}}
+#total{font-weight:800;font-size:clamp(56px,11vw,112px)!important;line-height:1;font-variant-numeric:tabular-nums}#rank{color:#ffd23c;font-weight:800;font-size:clamp(20px,3vw,28px)!important}
+.res{display:flex;flex-wrap:wrap;gap:14px 56px}.res dl{display:grid;grid-template-columns:auto auto;gap:1px 22px;margin:0;font-size:17px}.res dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.res ol{margin:0;padding-left:1.3em;font-size:17px}.res .me{color:#ffd23c}
+#bub .mad{background:#e0301c;color:#fff;font-size:22px;font-weight:800;animation:mad .12s infinite alternate}@keyframes mad{from{margin-left:-2px}to{margin-left:2px}}@media(prefers-reduced-motion:reduce){#bub .mad{animation:none}}
+#hearts{display:flex;gap:5px;justify-content:flex-end;padding:3px 0}
+#hearts i{width:20px;height:16px;border-radius:10px 10px 4px 4px;background:#ff8a1f;box-shadow:inset 0 -4px #b5530a}
+#hearts i.off{background:#4a403b;box-shadow:none}
+#speed{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));text-align:right;text-shadow:0 2px 8px #000c}
+#kmh{font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+#turbo{width:150px;height:12px;border-radius:6px;background:#0008;border:2px solid #fff;margin-top:4px;overflow:hidden}
+#turbo i{display:block;height:100%;width:0;background:#ff8a1f}
+#toast{position:absolute;left:50%;top:25%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:clamp(24px,5vw,42px);line-height:1.2;white-space:nowrap;text-shadow:0 3px 0 #0009,0 0 16px #0009;opacity:0;transition:opacity .2s}
+#say{position:absolute;left:50%;top:44%;margin-left:54px;background:#fff;color:#1c1c1c;border-radius:14px 14px 14px 2px;padding:4px 13px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s}
+.on{opacity:1!important}
+#road{font-size:14px;line-height:1.3}
+#map{position:absolute;inset:auto;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:184px;height:184px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 14px #0006}
+#nav{position:absolute;left:50%;top:calc(106px + env(safe-area-inset-top));transform:translateX(-50%);background:#0d6b45;border:2px solid #fff;border-radius:9px;padding:3px 14px;font-weight:600;font-size:17px;white-space:nowrap;opacity:0;transition:opacity .2s}
+@media(max-width:600px){#say{margin-left:0;transform:translateX(-50%)}}
+#sig{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#111d;border:2px solid #fff;border-radius:9px;padding:3px 10px;font-weight:600;font-size:20px;opacity:0;transition:opacity .2s}
+#cop{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1f57;border:2px solid #fff;border-radius:9px;padding:3px 14px 7px;font-size:18px;white-space:nowrap;opacity:0;transition:opacity .2s}#cop div{height:5px;border-radius:3px;background:#ffffff40;overflow:hidden;margin-top:3px}#cop div i{display:block;height:100%;width:0;background:#ff4a36}
+#hud.chase:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 90px 0 90px -60px #2850ff,inset -90px 0 90px -60px #ff2020;animation:cop .5s steps(1) infinite}@keyframes cop{50%{box-shadow:inset 90px 0 90px -60px #ff2020,inset -90px 0 90px -60px #2850ff}}@media(prefers-reduced-motion:reduce){#hud.chase:before{animation:none}}
+#sig i{width:20px;height:20px;border-radius:50%;background:#f33}
+#bub b{position:absolute;left:0;top:0;background:#fff;color:#1c1c1c;border-radius:13px;padding:3px 12px;font-weight:600;font-size:16px;white-space:nowrap;opacity:0}
+#legs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#legs button{font-size:16px;min-height:44px;padding:0 15px;border-radius:9px;background:#0009;border:2px solid #fff8}
+#legs button[aria-pressed=true]{background:#fff;color:#14202c;border-color:#fff}
+.src{font-size:13px!important}.src a{color:inherit}.row{display:flex;flex-wrap:wrap;gap:12px}.alt{background:#2b4a63!important;box-shadow:0 5px 0 #152a3a!important}
+#start{background-size:cover;background-position:center}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#1b1d2b;font-size:22px;font-weight:600}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(20px,5vw,64px);padding-bottom:calc(clamp(20px,5vw,56px) + env(safe-area-inset-bottom));background:linear-gradient(90deg,#08131fe0,#08131f88 48%,#08131f00 80%)}
+h1{margin:0;font-size:clamp(44px,8vw,86px);line-height:1.12;font-weight:800;text-shadow:0 5px 0 #c4470e}
+h2{margin:0;font-size:clamp(34px,6vw,56px);line-height:1.15}
+.panel p{margin:0;max-width:30em;font-size:18px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.keys b{background:#fff;color:#14202c;border-radius:5px;padding:0 8px;margin-right:5px}
+button{font:600 19px Kanit,"Sukhumvit Set",sans-serif;color:#fff;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.go{background:#f26a1b;border-radius:12px;padding:12px 34px;font-size:24px;box-shadow:0 5px 0 #a33e08}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a33e08}
+#tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#tools button{background:#0009;border-radius:10px;min-height:44px;padding:0 15px;font-size:15px;white-space:nowrap}
+#touch{display:none}
+#touch button{position:fixed;width:80px;height:80px;border-radius:50%;background:#0007;border:3px solid #fffb;touch-action:none}
+#touch svg{width:38px;height:38px;fill:#fff;display:block;margin:auto;pointer-events:none}
+
+@media(max-width:600px){#map{width:96px;height:96px;bottom:auto;top:calc(104px + env(safe-area-inset-top))}#nav{font-size:15px;top:calc(210px + env(safe-area-inset-top))}#sign{padding:4px 10px 7px;border-width:2px}#meter{padding:3px 9px}#hearts i{width:16px;height:13px}.panel{background:linear-gradient(0deg,#08131ff0,#08131f99 60%,#08131f00)}}
+/* เล่นกับเพื่อน */
+#lobby{overflow-y:auto;justify-content:flex-start;background:linear-gradient(90deg,#08131ff2,#08131fcc 55%,#08131f40)}#lobby>:first-child{margin-top:auto}#lobby label{max-width:min(420px,86vw)}#lobby label input{display:block;margin-top:4px}
+@media(max-height:640px){#lobby{padding-top:18px;padding-bottom:18px;gap:8px}#lobby h2{font-size:30px}#lobby #nCode{font-size:44px}#lobby .go{padding:8px 24px;font-size:20px}#lobby #nList li{font-size:16px;padding:3px 12px}}
+@media(max-width:1180px){#tools.net{gap:5px}#tools.net button{padding:0 8px;font-size:13px}#tools.net #bV{display:none}}
+#lobby label{display:block;font-size:16px;margin-top:10px}#lobby .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}#lobby input{font:600 22px Kanit,"Sukhumvit Set",sans-serif;color:#14202c;background:#fff;border:0;border-radius:10px;padding:8px 14px;width:min(300px,76vw);min-height:48px;box-sizing:border-box}#lobby #nIn{width:150px;letter-spacing:.14em;text-transform:uppercase}#lobby input:focus-visible{outline:4px solid #ffd23c;outline-offset:2px}
+#nNote.bad{color:#ffb3a6}#nCode{font-weight:800;font-size:clamp(46px,9vw,84px);letter-spacing:.1em;line-height:1;user-select:all}#nList{list-style:none;margin:10px 0;padding:0;display:grid;gap:5px;width:min(440px,86vw)}#nList li{display:flex;justify-content:space-between;gap:16px;border-left:8px solid;background:#0008;border-radius:8px;padding:6px 14px;font-size:19px}#nList span{opacity:.85;font-variant-numeric:tabular-nums}
+#nGoals{display:flex;flex-wrap:wrap;gap:8px}#nGoals button{background:#0009;border-radius:10px;padding:8px 14px;font-size:16px;min-height:44px}#nGoals [aria-pressed=true]{background:#fff;color:#14202c}#nGoals button:disabled{cursor:default}#nGo:disabled{opacity:.55;cursor:default}#nOut{background:#0009;border-radius:10px;padding:8px 18px;min-height:44px;font-size:16px}
+#tags b{position:absolute;left:0;top:0;background:#000b;border:2px solid;border-radius:8px;padding:0 9px;font-weight:600;font-size:16px;white-space:nowrap;opacity:0}
+#board{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(140px + env(safe-area-inset-top));margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:15px;min-width:170px}#board li{display:flex;justify-content:space-between;gap:12px;background:#000a;border-left:6px solid;border-radius:6px;padding:2px 10px;font-variant-numeric:tabular-nums}#board li.me{background:#fff;color:#14202c}
+@media(max-width:600px){#board{top:calc(212px + env(safe-area-inset-top));font-size:13px;min-width:130px}#tags b{font-size:13px}}
+/* โทรศัพท์และแท็บเล็ต */
+.panel{overflow-y:auto;touch-action:pan-y;justify-content:flex-start;overscroll-behavior:contain}.panel>:first-child{margin-top:auto}.panel>*{flex-shrink:0}.tips{display:none}details.src{max-width:54em}details.src summary{cursor:pointer;min-height:32px;display:flex;align-items:center;text-decoration:underline}
+button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}button{touch-action:manipulation}
+#bS{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(72px + env(safe-area-inset-bottom));width:166px;height:88px;border-radius:44px;background:#0007;border:3px solid #fffb;touch-action:none}#bS i{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 3px 10px #0008;pointer-events:none}#touch #bS svg{position:absolute;top:28px;width:28px;height:28px}#bS svg:first-of-type{left:9px}#bS svg:last-of-type{right:9px}
+@media(pointer:coarse){
+ #touch.live{display:block}.keys{display:none}.tips{display:block}.panel{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right));padding-top:calc(18px + env(safe-area-inset-top))}
+ #touch button{width:78px;height:78px;font-size:17px;bottom:calc(77px + env(safe-area-inset-bottom))}#bB{right:calc(98px + env(safe-area-inset-right))}#bT{right:calc(12px + env(safe-area-inset-right));background:#f26a1bcc!important}#touch button:active{background:#fff5!important}
+ #tools,#tools.net{gap:5px;width:max-content;max-width:calc(100vw - 12px)}#tools button,#tools.net button{font-size:0;padding:0;width:50px;height:48px;border:2px solid #fff5}#tools button::after{content:attr(data-s);font-size:15px}#tools button:active{background:#fff6}#tools #bM{display:none}#tools.net #bV{display:block}
+ #speed{bottom:calc(168px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}#kmh{font-size:38px}#turbo{width:100px;margin-left:auto}
+ #map{width:96px;height:96px;bottom:auto;top:calc(112px + env(safe-area-inset-top))}#board{top:calc(216px + env(safe-area-inset-top));font-size:13px;min-width:130px}
+ #time{font-size:40px}#cop{bottom:calc(172px + env(safe-area-inset-bottom))}#toast{max-width:96vw;white-space:normal;width:max-content}#say{max-width:70vw;white-space:normal}
+}
+@media(pointer:coarse) and (max-width:600px){#nav{top:calc(112px + env(safe-area-inset-top));left:118px;transform:none;max-width:calc(100vw - 132px);white-space:normal;font-size:14px;line-height:1.3}#cop{bottom:calc(238px + env(safe-area-inset-bottom))}}
+@media(pointer:coarse) and (max-height:520px){h1{font-size:40px}.panel p{font-size:16px;max-width:38em}.panel{gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.go{padding:8px 24px;font-size:20px}
+ #time{font-size:36px}#sig{top:calc(56px + env(safe-area-inset-top));font-size:17px}#nav{top:calc(94px + env(safe-area-inset-top));font-size:15px}#bS,#touch button{bottom:calc(14px + env(safe-area-inset-bottom))}#bS{width:150px;height:84px}#speed{bottom:calc(98px + env(safe-area-inset-bottom))}
+ #map{width:84px;height:84px;top:calc(110px + env(safe-area-inset-top))}#board{top:calc(110px + env(safe-area-inset-top));left:calc(106px + env(safe-area-inset-left))}#tools,#tools.net{bottom:calc(8px + env(safe-area-inset-bottom));gap:4px}#tools button,#tools.net button{width:44px;height:44px}#cop{bottom:calc(58px + env(safe-area-inset-bottom));font-size:15px}}
+@media(pointer:coarse) and (min-width:700px) and (min-height:700px){#map{width:150px;height:150px}#board{top:calc(272px + env(safe-area-inset-top))}}
+@media(pointer:coarse) and (max-width:350px){#bS{width:128px}#touch button{width:68px;height:68px;font-size:15px}#bB{right:calc(84px + env(safe-area-inset-right))}#sign{max-width:118px}#dest{font-size:14px}#left{font-size:13px}#road{display:none}#time{font-size:34px}#nav{top:calc(126px + env(safe-area-inset-top))}#map{top:calc(126px + env(safe-area-inset-top))}#board{top:calc(230px + env(safe-area-inset-top))}}
+@media(pointer:coarse) and (orientation:portrait){.fp #speed{bottom:calc(268px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="เกมขับมอเตอร์ไซค์ในกรุงเทพ"></canvas>
+<div id="hud" class="hide">
+  <div id="top">
+    <div id="sign"><div id="dest"></div><div id="road"></div><div id="left"></div><div id="bar"><i></i></div></div>
+    <div id="time">60</div>
+    <div id="meter"><div id="score">0</div><div id="cash">0 ฿</div><div id="hearts" aria-label="หมวกกันน็อกที่เหลือ"><i></i><i></i><i></i></div></div>
+  </div>
+  <canvas id="map" width="400" height="400" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
+  <div id="speed"><span id="kmh">0</span> กม./ชม.<div id="turbo"><i></i></div></div>
+</div>
+<div id="touch">
+  <div id="bS" role="slider" aria-label="แป้นเลี้ยว ลากซ้ายขวา" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></div>
+  <button id="bB">เบรก<br>ถอย</button><button id="bT">เทอร์โบ</button>
+</div>
+<div id="tools" class="hide"><button id="bQ" data-s="◀" aria-label="ไฟเลี้ยวซ้าย">◀ ไฟเลี้ยว</button><button id="bE" data-s="▶" aria-label="ไฟเลี้ยวขวา">ไฟเลี้ยว ▶</button><button id="bP" data-s="พัก">พัก</button><button id="bH" data-s="แตร">แตร</button><button id="bTaunt" data-s="แซว" class="hide">ตะโกนแซว</button><button id="bV" data-s="มุม">มุมคนขี่</button><button id="bM" data-s="เสียง">ปิดเสียง</button></div>
+<div id="start" class="panel">
+  <h1>วินซิ่งกรุงเทพ</h1>
+  <p>มุดรถติดบนเส้นทางจริง อารีย์ถึงวัดอรุณ 14 กม. ส่งผู้โดยสารให้ทันเวลา เฉียดรถได้ทิป เทอร์โบกดได้ไม่จำกัด แต่เร็วนานไปสายตรวจจะไล่ เส้นเหลืองคู่ข้ามไปเลนสวนได้ ชนแรงได้ 3 ครั้ง เก็บหมวกหรือส่งสำเร็จได้คืน 1</p>
+  <div class="keys"><span><b>↑ ↓</b>เร่ง / เบรก (กดค้างตอนจอด = ถอยหลัง)</span><span><b>← →</b>เลี้ยว</span><span><b>Q E</b>ไฟเลี้ยวซ้าย / ขวา</span><span><b>Space</b>เทอร์โบ</span><span><b>H</b>แตร</span><span><b>C</b>มุมคนขี่</span><span><b>P</b>พัก</span><span><b>T</b>ตะโกนแซวเพื่อน (ออนไลน์)</span></div>
+  <div><p>เริ่มจาก</p><div id="legs"></div></div>
+  <p id="best"></p>
+  <div class="row"><button class="go" id="bGo">ออกรถ</button><button class="go alt" id="bNet">เล่นกับเพื่อน</button><button class="go alt hide" id="bF">เต็มจอ</button></div>
+  <p class="tips">รถเร่งเอง ลากแป้นซ้ายเพื่อเลี้ยว ขวาคือเบรกกับเทอร์โบ เบรกค้างตอนจอดคือถอยหลัง ◀ ▶ คือไฟเลี้ยว</p>
+  <details class="src"><summary>เครดิตภาพ เสียง และแผนที่</summary>ถนน ตึก และรางรถไฟฟ้าจาก © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ความสูงตึกบางส่วนเป็นค่าประมาณ ภาพดาวเทียม <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูล Copernicus Sentinel 2016 ที่ดัดแปลงแล้ว) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ปรับสีและทับขอบตึก เสียงท่อ แตร ไซเรน และเสียงบรรยากาศกรุงเทพจากเสียงอัดจริง freesound.org (CC0) รูปบนป้ายมีมจาก Wikimedia Commons: หมูเด้ง © MGR Online (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) ชิบะ © Maja Dumat และควอกกา © Simon_sees (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) Grumpy Cat © Gage Skidmore (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>) ตัวเงินตัวทอง © Kriti Sachdeva (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) <a href="https://commons.wikimedia.org/wiki/File:Capybara.jpg">คาปิบารา</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) กบ CEKeech (CC0) ภาพเขียน Joseph Ducreux ครอปและใส่ข้อความเพิ่ม จอ LED คือโฆษณาวิทยาลัยอาชีวศึกษาเอเซีย เสียงพูดสร้างด้วย AI จาก ElevenLabs</details>
+</div>
+<div id="lobby" class="panel hide">
+  <h2 id="nTitle">เล่นกับเพื่อน</h2><p id="nNote" role="status"></p>
+  <div id="nJoin"><label>ชื่อของเรา<input id="nName" maxlength="14" autocomplete="off" spellcheck="false"></label><div class="row"><button class="go" id="nMake">เปิดห้องใหม่</button></div><label>หรือใส่รหัสห้อง<span class="row"><input id="nIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go alt" id="nEnter">เข้าห้อง</button></span></label><p class="src">ผู้เล่นในห้องเชื่อมต่อถึงกันโดยตรง จึงมองเห็นหมายเลข IP ของกันได้ในทางเทคนิค เล่นกับคนที่รู้จัก</p></div>
+  <div id="nRoom" class="hide"><div class="row"><span id="nCode" aria-label="รหัสห้อง"></span><button class="go alt" id="nLink">คัดลอกลิงก์</button></div><ol id="nList"></ol><div id="nGoal"><p>เส้นทาง</p><div id="nGoals"></div></div><div class="row"><button class="go" id="nGo">เริ่มแข่ง</button></div></div>
+  <div class="row"><button id="nOut">กลับหน้าแรก</button></div>
+</div>
+<div id="pause" class="panel hide"><h2>พักดื่มชาเย็น</h2><div class="row"><button class="go" id="bRes">ไปต่อ</button><button class="go alt" id="bM2">ปิดเสียง</button></div></div>
+<div id="over" class="panel hide"><h2 id="why"></h2><p id="total"></p><p id="rank"></p><div class="res"><dl id="sum"></dl><ol id="top5" aria-label="คะแนนสูงสุด 5 อันดับ"></ol></div><div class="row"><button class="go" id="bAgain">วิ่งอีกรอบ</button><button class="go alt" id="bMenu">เลือกจุดเริ่ม</button></div></div>
+<div id="load">กำลังสร้างกรุงเทพ...</div>
+<script src="lib/three.min.js"></script>
+<script src="map.js"></script>
+<script src="art/art.js"></script>
+<script src="art/sound.js"></script>
+<script src="art/ambient.js"></script>
+<script src="art/lines.js"></script>
+<script src="art/voice.js"></script>
+<script src="art/ads.js"></script>
+<script src="art/tv.js"></script>
+<script src="art/sat.js"></script>
+<script src="textures.js"></script>
+<script src="models.js"></script>
+<script src="post.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="online.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
