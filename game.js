@@ -485,7 +485,7 @@ let toastT = 0, sayT = 0;
 function toast(t, col = '#fff', s = 1.2) { $('toast').textContent = t; $('toast').style.color = col; $('toast').className = /^(\d|ไป!)$/.test(t) ? 'on big' : 'on'; toastT = s; }
 const caps = [0, 1].map(() => ({ t: 0, who: '', b: null }));
 function cap(who, t, s = 2.2, col = '#ffd23c') { // ซับคำพูด 2 บรรทัดบนฟ้า ไม่บังถนน คนเดิมพูดใหม่ใช้บรรทัดเดิม
-  const c = caps.find(c => c.t > 0 && c.who === who) || caps.find(c => c.t <= 0) || (caps[0].t < caps[1].t ? caps[0] : caps[1]); c.b ||= $('say').children[caps.indexOf(c)]; c.who = who; c.t = s; c.b.firstChild.textContent = who; c.b.firstChild.style.color = col; c.b.lastChild.textContent = t; c.b.className = 'on';
+  const c = caps.find(c => c.t > 0 && c.who === who) || caps.find(c => c.t <= 0) || (caps[0].t < caps[1].t ? caps[0] : caps[1]); c.b ||= $('say').children[caps.indexOf(c)]; c.who = who; c.t = s; c.b.firstChild.textContent = who; c.b.firstChild.style.color = col; c.b.lastChild.textContent = t; for (const o of caps) if (o.b && o !== c) o.b.classList.remove('new'); c.b.className = 'on new'; /* โชว์เฉพาะประโยคล่าสุด (.new) */
 }
 const capStep = dt => { for (const c of caps) if (c.t > 0 && (c.t -= dt) <= 0) c.b.className = ''; };
 function say(t, who = 'ผู้โดยสาร') { if (sayT > 0) return; sayT = Math.max(1.8, snd.voice(t, 1) + .2); cap(who, t, sayT); }
