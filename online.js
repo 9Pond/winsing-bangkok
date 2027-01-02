@@ -2,7 +2,7 @@
 // ส่งตำแหน่งผู้เล่นทุก 66 มิลลิวินาที และรถบนถนนทุก 132 มิลลิวินาที (ใครคิดรถคันไหนดู ROAD ใน game.js)
 'use strict';
 function Online(G) { // G = สิ่งที่เกมเปิดให้ใช้
-  const $ = id => document.getElementById(id), MAX = 6, PRE = 'winsing-bkk-1-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', COL = ['#ff8a2a', '#39b8ff', '#ffd83c', '#7be06a', '#ff6fae', '#b79bff'];
+  const $ = id => document.getElementById(id), MAX = 6, PRE = 'winsing-bkk-2-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', COL = ['#ff8a2a', '#39b8ff', '#ffd83c', '#7be06a', '#ff6fae', '#b79bff'];
   const num = (v, a, b) => Number.isFinite(v = +v) ? Math.min(b, Math.max(a, v)) : a, clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 14);
   let peer = null, host = false, up = null, conns = new Map(), code = '', me = 'h', P = new Map(), state = 'off', leg = 0, goal = 1, startAt = 0, sendT = 0, endAt = 0, timer = 0, joinT = 0, heard = 0, joinAt = 0, lastTick = 0, results = null;
   const name = () => clean($('nName').value) || 'วิน' + (100 + Math.random() * 900 | 0);
