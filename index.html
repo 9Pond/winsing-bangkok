@@ -8,7 +8,7 @@
 <meta name="claude:search" content="เกมขับมอเตอร์ไซค์ 3D บนแผนที่จริงของกรุงเทพ จากอารีย์ถึงวัดอรุณ มุดรถติดไปส่งผู้โดยสารให้ทันเวลา มีคนขับเมาและเหตุการณ์ข้างทาง A 3D Bangkok motorcycle taxi game on real OpenStreetMap streets at dusk, with dense traffic jams, minimap and street events; keyboard or touch.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6a13'/%3E%3Cpath transform='translate(3.500 4)' fill='%23fffdf2' fill-rule='evenodd' d='M12 3a9.500 9.500 0 0 0-9.500 9.500V16A3.500 3.500 0 0 0 6 19.500h8.300c.6 0 1.100-.4 1.300-1l.9-3h4.500a.8.8 0 0 0 .8-.8v-1.200C21.800 7.500 17.500 3 12 3zM13 8h5.600c.7 1 1.100 2.100 1.200 3.500H13.800A1.800 1.800 0 0 1 12 9.700V9a1 1 0 0 1 1-1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css?v=fad606c6">
-<link rel="stylesheet" href="ui.css?v=57a76b38">
+<link rel="stylesheet" href="ui.css?v=930e7793">
 </head>
 <body>
 <canvas id="c" aria-label="เกมขับมอเตอร์ไซค์ในกรุงเทพ"></canvas>
@@ -18,7 +18,7 @@
     <div id="time">60</div>
     <div id="meter"><div id="score">0</div><div id="cash">0 ฿</div><div id="hearts" role="img" aria-label="หมวกกันน็อกที่เหลือ"><i data-ic="hat"></i><i data-ic="hat"></i><i data-ic="hat"></i></div></div>
   </div>
-  <canvas id="map" width="408" height="408" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b data-ic="cop"><span></span></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="buffs"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
+  <canvas id="map" width="408" height="408" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="lane"><div id="cop"><b data-ic="cop"><span></span></b><div><i></i></div></div><div id="nav"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="toast"></div></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="buffs"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
   <div id="speed"><svg viewBox="0 0 176 138" aria-hidden="true"><path d="M31.400 121A74 74 0 1 1 144.600 121" stroke="#14123acc"/><path id="turbo" d="M31.400 121A74 74 0 1 1 144.600 121" stroke="#ff6a13" pathLength="100" stroke-dasharray="0 200"/></svg><span id="kmh">0</span><small>กม./ชม.</small></div>
 </div>
 <div id="touch">
@@ -74,6 +74,6 @@
 <script src="post.js?v=a2dab290"></script>
 <script src="lib/peerjs.min.js?v=63e15ecc"></script>
 <script src="online.js?v=55793a28"></script>
-<script src="game.js?v=bd694e87"></script>
+<script src="game.js?v=131bbc67"></script>
 </body>
 </html>
