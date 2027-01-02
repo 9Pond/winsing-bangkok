@@ -90,19 +90,22 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 #bS{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(72px + env(safe-area-inset-bottom));width:166px;height:88px;border-radius:44px;background:#0007;border:3px solid #fffb;touch-action:none}#bS i{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 3px 10px #0008;pointer-events:none}#touch #bS svg{position:absolute;top:28px;width:28px;height:28px}#bS svg:first-of-type{left:9px}#bS svg:last-of-type{right:9px}
 @media(pointer:coarse){
  #touch.live{display:block}.keys{display:none}.tips{display:block}.panel{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right));padding-top:calc(18px + env(safe-area-inset-top))}
- #touch button{width:78px;height:78px;font-size:17px;bottom:calc(77px + env(safe-area-inset-bottom))}#bB{right:calc(98px + env(safe-area-inset-right))}#bT{right:calc(12px + env(safe-area-inset-right));background:#f26a1bcc!important}#touch button:active{background:#fff5!important}
+ #bR{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:176px;height:172px;touch-action:none}#touch #bR button{position:absolute;touch-action:none}
+ #touch #bG{right:0;bottom:0;width:98px;height:98px;background:#1f9d55d9;font-size:20px}#touch #bB{left:0;bottom:0;width:72px;height:72px;background:#b3261ecc;font-size:16px;line-height:1.25}#touch #bT{right:14px;top:0;width:68px;height:68px;background:#f26a1bd9;font-size:15px;padding:0}
+ #touch #bH2{left:2px;top:8px;width:74px;height:74px;background:#d99a00e6;font-size:15px;line-height:1.1;padding:0}#touch #bH2 svg{width:26px;height:26px}#touch .ts{width:80px;height:60px;border-radius:16px;bottom:calc(168px + env(safe-area-inset-bottom));padding:0}#touch .ts svg{width:40px;height:40px;fill:#ffb52e}#touch .ts.lit{background:#ff9a18;animation:sig .66s steps(2,jump-none) infinite}#touch .ts.lit svg{fill:#fff}@keyframes sig{from{opacity:1}to{opacity:.55}}#touch #bQ2{left:calc(14px + env(safe-area-inset-left))}#touch #bE2{left:calc(100px + env(safe-area-inset-left))}#touch button.dn{filter:brightness(1.5);transform:scale(.94)}#tools #bH,#tools #bQ,#tools #bE{display:none}#tools button,#tools.net button{width:62px}
  #tools,#tools.net{gap:5px;width:max-content;max-width:calc(100vw - 12px)}#tools button,#tools.net button{font-size:0;padding:0;width:50px;height:48px;border:2px solid #fff5}#tools button::after{content:attr(data-s);font-size:15px}#tools button:active{background:#fff6}#tools #bM{display:none}#tools.net #bV{display:block}
- #speed{bottom:calc(168px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}#kmh{font-size:38px}#turbo{width:100px;margin-left:auto}
+ #speed{bottom:calc(252px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}#kmh{font-size:38px}#turbo{width:100px;margin-left:auto}
  #map{width:96px;height:96px;bottom:auto;top:calc(112px + env(safe-area-inset-top))}#board{top:calc(216px + env(safe-area-inset-top));font-size:13px;min-width:130px}
- #time{font-size:40px}#cop{bottom:calc(172px + env(safe-area-inset-bottom))}#toast{max-width:96vw;white-space:normal;width:max-content}#say{max-width:70vw;white-space:normal}
+ #time{font-size:40px}#cop{bottom:calc(252px + env(safe-area-inset-bottom))}#toast{max-width:96vw;white-space:normal;width:max-content}#say{max-width:70vw;white-space:normal}
 }
-@media(pointer:coarse) and (max-width:600px){#nav{top:calc(112px + env(safe-area-inset-top));left:118px;transform:none;max-width:calc(100vw - 132px);white-space:normal;font-size:14px;line-height:1.3}#cop{bottom:calc(238px + env(safe-area-inset-bottom))}}
+@media(pointer:coarse) and (max-width:600px){#nav{top:calc(112px + env(safe-area-inset-top));left:118px;transform:none;max-width:calc(100vw - 132px);white-space:normal;font-size:14px;line-height:1.3}#cop{bottom:calc(326px + env(safe-area-inset-bottom))}}
 @media(pointer:coarse) and (max-height:520px){h1{font-size:40px}.panel p{font-size:16px;max-width:38em}.panel{gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.go{padding:8px 24px;font-size:20px}
- #time{font-size:36px}#sig{top:calc(56px + env(safe-area-inset-top));font-size:17px}#nav{top:calc(94px + env(safe-area-inset-top));font-size:15px}#bS,#touch button{bottom:calc(14px + env(safe-area-inset-bottom))}#bS{width:150px;height:84px}#speed{bottom:calc(98px + env(safe-area-inset-bottom))}
+ #time{font-size:36px}#sig{top:calc(56px + env(safe-area-inset-top));font-size:17px}#nav{top:calc(94px + env(safe-area-inset-top));font-size:15px}#bS,#bR{bottom:calc(12px + env(safe-area-inset-bottom))}#bS{width:156px;height:84px}#touch .ts{width:75px;height:56px;bottom:calc(104px + env(safe-area-inset-bottom))}#touch #bE2{left:calc(95px + env(safe-area-inset-left))}#touch #bH2{top:4px;width:72px;height:72px}#bR{height:162px}#touch #bG{width:90px;height:90px}#speed{bottom:auto;top:calc(114px + env(safe-area-inset-top))}#kmh{font-size:32px}
  #map{width:84px;height:84px;top:calc(110px + env(safe-area-inset-top))}#board{top:calc(110px + env(safe-area-inset-top));left:calc(106px + env(safe-area-inset-left))}#tools,#tools.net{bottom:calc(8px + env(safe-area-inset-bottom));gap:4px}#tools button,#tools.net button{width:44px;height:44px}#cop{bottom:calc(58px + env(safe-area-inset-bottom));font-size:15px}}
 @media(pointer:coarse) and (min-width:700px) and (min-height:700px){#map{width:150px;height:150px}#board{top:calc(272px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-width:350px){#bS{width:128px}#touch button{width:68px;height:68px;font-size:15px}#bB{right:calc(84px + env(safe-area-inset-right))}#sign{max-width:118px}#dest{font-size:14px}#left{font-size:13px}#road{display:none}#time{font-size:34px}#nav{top:calc(126px + env(safe-area-inset-top))}#map{top:calc(126px + env(safe-area-inset-top))}#board{top:calc(230px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (orientation:portrait){.fp #speed{bottom:calc(268px + env(safe-area-inset-bottom))}}
+@media(pointer:coarse) and (max-width:375px) and (orientation:portrait){#bS{width:152px}#touch .ts{width:73px}#touch #bE2{left:calc(93px + env(safe-area-inset-left))}#bR{width:168px}#touch #bG{width:92px;height:92px}}
+@media(pointer:coarse) and (max-width:350px){#bS{width:128px}#touch .ts{width:61px}#touch #bE2{left:calc(81px + env(safe-area-inset-left))}#touch #bH2{width:66px;height:66px}#bR{width:160px}#touch #bG{width:88px;height:88px}#touch #bB{width:66px;height:66px}#sign{max-width:118px}#dest{font-size:14px}#left{font-size:13px}#road{display:none}#time{font-size:34px}#nav{top:calc(126px + env(safe-area-inset-top))}#map{top:calc(126px + env(safe-area-inset-top))}#board{top:calc(230px + env(safe-area-inset-top))}}
+@media(pointer:coarse) and (orientation:portrait){.fp #speed{bottom:calc(272px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -118,7 +121,8 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 </div>
 <div id="touch">
   <div id="bS" role="slider" aria-label="แป้นเลี้ยว ลากซ้ายขวา" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></div>
-  <button id="bB">เบรก<br>ถอย</button><button id="bT">เทอร์โบ</button>
+  <button id="bQ2" class="ts" aria-label="ไฟเลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg></button><button id="bE2" class="ts" aria-label="ไฟเลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></button>
+  <div id="bR"><button id="bH2" data-k="horn" aria-label="บีบแตร"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm12.5-1.5v9a5 5 0 0 0 0-9zm0-4v2.2a7 7 0 0 1 0 12.6v2.2a9 9 0 0 0 0-17z"/></svg>แตร</button><button id="bT" data-k="boost">เทอร์โบ</button><button id="bB" data-k="down">เบรก<br>ถอย</button><button id="bG" data-k="up">คันเร่ง</button></div>
 </div>
 <div id="tools" class="hide"><button id="bQ" data-s="◀" aria-label="ไฟเลี้ยวซ้าย">◀ ไฟเลี้ยว</button><button id="bE" data-s="▶" aria-label="ไฟเลี้ยวขวา">ไฟเลี้ยว ▶</button><button id="bP" data-s="พัก">พัก</button><button id="bH" data-s="แตร">แตร</button><button id="bTaunt" data-s="แซว" class="hide">ตะโกนแซว</button><button id="bV" data-s="มุม">มุมคนขี่</button><button id="bM" data-s="เสียง">ปิดเสียง</button></div>
 <div id="start" class="panel">
@@ -128,7 +132,7 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
   <div><p>เริ่มจาก</p><div id="legs"></div></div>
   <p id="best"></p>
   <div class="row"><button class="go" id="bGo">ออกรถ</button><button class="go alt" id="bNet">เล่นกับเพื่อน</button><button class="go alt hide" id="bF">เต็มจอ</button></div>
-  <p class="tips">รถเร่งเอง ลากแป้นซ้ายเพื่อเลี้ยว ขวาคือเบรกกับเทอร์โบ เบรกค้างตอนจอดคือถอยหลัง ◀ ▶ คือไฟเลี้ยว</p>
+  <p class="tips">นิ้วขวากดคันเร่งค้างเพื่อไป ปล่อยแล้วรถไหลช้าลงเอง เลื่อนนิ้วขึ้นไปที่เทอร์โบได้เลย นิ้วซ้ายลากแป้นเลี้ยว เบรกค้างตอนจอดคือถอยหลัง ลูกศรสีเหลืองคือไฟเลี้ยว</p>
   <details class="src"><summary>เครดิตภาพ เสียง และแผนที่</summary>ถนน ตึก และรางรถไฟฟ้าจาก © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ความสูงตึกบางส่วนเป็นค่าประมาณ ภาพดาวเทียม <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูล Copernicus Sentinel 2016 ที่ดัดแปลงแล้ว) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ปรับสีและทับขอบตึก เสียงท่อ แตร ไซเรน และเสียงบรรยากาศกรุงเทพจากเสียงอัดจริง freesound.org (CC0) รูปบนป้ายมีมจาก Wikimedia Commons: หมูเด้ง © MGR Online (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) ชิบะ © Maja Dumat และควอกกา © Simon_sees (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) Grumpy Cat © Gage Skidmore (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>) ตัวเงินตัวทอง © Kriti Sachdeva (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) <a href="https://commons.wikimedia.org/wiki/File:Capybara.jpg">คาปิบารา</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) กบ CEKeech (CC0) ภาพเขียน Joseph Ducreux ครอปและใส่ข้อความเพิ่ม จอ LED คือโฆษณาวิทยาลัยอาชีวศึกษาเอเซีย เสียงพูดสร้างด้วย AI จาก ElevenLabs</details>
 </div>
 <div id="lobby" class="panel hide">
@@ -140,21 +144,21 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <div id="pause" class="panel hide"><h2>พักดื่มชาเย็น</h2><div class="row"><button class="go" id="bRes">ไปต่อ</button><button class="go alt" id="bM2">ปิดเสียง</button></div></div>
 <div id="over" class="panel hide"><h2 id="why"></h2><p id="total"></p><p id="rank"></p><div class="res"><dl id="sum"></dl><ol id="top5" aria-label="คะแนนสูงสุด 5 อันดับ"></ol></div><div class="row"><button class="go" id="bAgain">วิ่งอีกรอบ</button><button class="go alt" id="bMenu">เลือกจุดเริ่ม</button></div></div>
 <div id="load">กำลังสร้างกรุงเทพ...</div>
-<script src="lib/three.min.js"></script>
-<script src="map.js"></script>
-<script src="art/art.js"></script>
-<script src="art/sound.js"></script>
-<script src="art/ambient.js"></script>
-<script src="art/lines.js"></script>
-<script src="art/voice.js"></script>
-<script src="art/ads.js"></script>
-<script src="art/tv.js"></script>
-<script src="art/sat.js"></script>
-<script src="textures.js"></script>
-<script src="models.js"></script>
-<script src="post.js"></script>
-<script src="lib/peerjs.min.js"></script>
-<script src="online.js"></script>
-<script src="game.js"></script>
+<script src="lib/three.min.js?v=a13f10ad"></script>
+<script src="map.js?v=e3313769"></script>
+<script src="art/art.js?v=dbf92d1b"></script>
+<script src="art/sound.js?v=3ec7ebaf"></script>
+<script src="art/ambient.js?v=2e09ff8a"></script>
+<script src="art/lines.js?v=a6afd218"></script>
+<script src="art/voice.js?v=9b7cda25"></script>
+<script src="art/ads.js?v=b06b34b4"></script>
+<script src="art/tv.js?v=1518f074"></script>
+<script src="art/sat.js?v=35880e3b"></script>
+<script src="textures.js?v=c30ca83b"></script>
+<script src="models.js?v=0eb19e5b"></script>
+<script src="post.js?v=a2dab290"></script>
+<script src="lib/peerjs.min.js?v=63e15ecc"></script>
+<script src="online.js?v=8d87684e"></script>
+<script src="game.js?v=c237f48e"></script>
 </body>
 </html>
