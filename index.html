@@ -113,6 +113,13 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 @media(pointer:coarse) and (max-width:600px) and (orientation:portrait){#nav{font-size:12px;padding:1px 8px}#say{left:calc(118px + env(safe-area-inset-left));top:calc(138px + env(safe-area-inset-top));transform:none;align-items:flex-start;max-width:calc(100vw - 132px);gap:2px}#say p{font-size:12px;line-height:1.35;padding:1px 8px;text-align:left;background:#0008}#say b{margin-right:5px}#toast{left:calc(150px + env(safe-area-inset-left));top:calc(212px + env(safe-area-inset-top));transform:none;text-align:left;font-size:14px;max-width:calc(100vw - 164px);text-shadow:0 2px 0 #0009,0 0 8px #0009}#toast.big{left:50%;top:calc(250px + env(safe-area-inset-top));transform:translateX(-50%);font-size:52px}#pops b{left:calc(150px + env(safe-area-inset-left))!important;top:calc(250px + env(safe-area-inset-top));transform:none;font-size:13px}#pops b:nth-child(even){top:calc(268px + env(safe-area-inset-top))}.fp #speed{top:calc(250px + env(safe-area-inset-top))}}
 @media(pointer:coarse) and (max-width:350px) and (orientation:portrait){#say{top:calc(166px + env(safe-area-inset-top))}#toast{top:calc(228px + env(safe-area-inset-top))}}
 @media(pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:520px){#pops .go2{animation-name:pops}@keyframes pops{0%{opacity:0;margin-top:5px}15%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-5px}}}
+/* ป้ายสายตรวจบนมือถือ: ใช้ช่องเดียวกับป้ายนำทางด้านบน ป้ายนำทางหลบลงมาแถวล่าง */
+@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){#cop,.fp #cop{bottom:auto;left:calc(118px + env(safe-area-inset-left));top:calc(104px + env(safe-area-inset-top));transform:none;font-size:12px;line-height:1.45;padding:3px 8px 4px;border-width:1.5px}#cop div{height:3px;margin-top:1px}.chase #nav{top:calc(232px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));max-width:calc(100vw - 164px)}}
+@media(pointer:coarse) and (max-width:350px) and (orientation:portrait){#cop,.fp #cop{top:calc(126px + env(safe-area-inset-top))}}
+@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#cop,.fp #cop{bottom:auto;top:calc(4px + env(safe-area-inset-top));font-size:13px;line-height:1.45;padding:3px 10px 4px;max-width:calc(100vw - 400px)}#cop div{height:3px;margin-top:1px}.chase #nav{top:calc(82px + env(safe-area-inset-top))}}
+@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#score{font-size:22px}#sig{right:calc(132px + env(safe-area-inset-right))}}
+@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){.fp.chase #speed{top:calc(264px + env(safe-area-inset-top))}}
+@media(pointer:coarse){#hud.chase:before{box-shadow:inset 5px 0 #2850ff,inset -5px 0 #ff2020,inset 26px 0 22px -20px #2850ff,inset -26px 0 22px -20px #ff2020;animation-name:cops}@keyframes cops{50%{box-shadow:inset 5px 0 #ff2020,inset -5px 0 #2850ff,inset 26px 0 22px -20px #ff2020,inset -26px 0 22px -20px #2850ff}}}
 </style>
 </head>
 <body>
@@ -156,8 +163,8 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <script src="art/art.js?v=dbf92d1b"></script>
 <script src="art/sound.js?v=3ec7ebaf"></script>
 <script src="art/ambient.js?v=2e09ff8a"></script>
-<script src="art/lines.js?v=26149790"></script>
-<script src="art/voice.js?v=95a39a99"></script>
+<script src="art/lines.js?v=61f11343"></script>
+<script src="art/voice.js?v=46e8a7f9"></script>
 <script src="art/ads.js?v=b06b34b4"></script>
 <script src="art/tv.js?v=1518f074"></script>
 <script src="art/sat.js?v=35880e3b"></script>
@@ -166,6 +173,6 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <script src="post.js?v=a2dab290"></script>
 <script src="lib/peerjs.min.js?v=63e15ecc"></script>
 <script src="online.js?v=935c802b"></script>
-<script src="game.js?v=e70ab101"></script>
+<script src="game.js?v=15613d97"></script>
 </body>
 </html>
