@@ -1,7 +1,7 @@
 // พื้นผิววาดด้วยโค้ด ใช้แทนจนกว่าจะมีภาพจริงใน art/raw (รัน tools/cut.py แล้วภาพจริงจะมาแทนเอง)
 'use strict';
 const TEX = (() => {
-  const R = (a, b) => a + Math.random() * (b - a), P = a => a[Math.random() * a.length | 0], FONT = 'Kanit,"Sukhumvit Set",Thonburi,sans-serif';
+  const R = (a, b) => a + Math.random() * (b - a), P = a => a[Math.random() * a.length | 0], FONT = '"Bai Jamjuree","Sukhumvit Set",Thonburi,sans-serif';
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
   function grain(g, w, h, n, blotch = 0) { // เม็ดหยาบ + คราบ
     for (let i = 0; i < blotch; i++) { const x = R(0, w), y = R(0, h), r = R(20, 130), s = g.createRadialGradient(x, y, 0, x, y, r), a = R(.02, .1); s.addColorStop(0, `rgba(${Math.random() < .6 ? '0,0,0' : '255,240,220'},${a})`); s.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); }

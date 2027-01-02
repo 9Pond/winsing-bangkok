@@ -3,129 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0a0c16"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="วินซิ่ง"><meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ff6a13"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="วินซิ่ง"><meta name="format-detection" content="telephone=no">
 <title>วินซิ่งกรุงเทพ</title>
 <meta name="claude:search" content="เกมขับมอเตอร์ไซค์ 3D บนแผนที่จริงของกรุงเทพ จากอารีย์ถึงวัดอรุณ มุดรถติดไปส่งผู้โดยสารให้ทันเวลา มีคนขับเมาและเหตุการณ์ข้างทาง A 3D Bangkok motorcycle taxi game on real OpenStreetMap streets at dusk, with dense traffic jams, minimap and street events; keyboard or touch.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap">
-<style>
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;overflow:hidden;background:#1b2a3a;color:#fff;color-scheme:dark;font:16px/1.5 Kanit,"Sukhumvit Set",Thonburi,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
-.hide{display:none!important}
-#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-/* ป้ายถนนสีน้ำเงิน */
-#sign{background:#0b4fa0;border:3px solid #fff;border-radius:10px;padding:6px 14px 9px;max-width:min(46vw,340px);box-shadow:0 4px 14px #0006}
-#dest{font-weight:600;font-size:clamp(15px,2.4vw,21px);line-height:1.25}
-#left{font-size:14px}
-#bar{height:6px;border-radius:3px;background:#ffffff40;margin-top:4px;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#ffd23c}
-#time{text-align:center;font-weight:800;font-size:clamp(38px,7vw,62px);line-height:1;text-shadow:0 3px 10px #000a;font-variant-numeric:tabular-nums}
-#time.low{color:#ff5a47}
-/* มิเตอร์ค่าโดยสาร */
-#meter{background:#140c0a;border:3px solid #3b3532;border-radius:10px;padding:5px 14px;text-align:right;box-shadow:0 4px 14px #0006}
-#cash{color:#ff4b33;font-weight:800;font-size:clamp(17px,2.4vw,22px);line-height:1.15;font-variant-numeric:tabular-nums}
-#score{color:#fff;font-weight:800;font-size:clamp(26px,4.2vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
-#combo{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));color:#ffd23c;font-weight:800;font-size:21px;text-align:right;text-shadow:0 2px 6px #000c;opacity:0;transition:opacity .2s}#combo i{display:block;height:5px;border-radius:3px;background:#ffd23c;margin:3px 0 0 auto}
-#pops b{position:absolute;top:56%;transform:translate(-50%,0);font-weight:800;font-size:clamp(18px,2.6vw,26px);color:#fff;text-shadow:0 2px 0 #000a,0 0 10px #000a;white-space:nowrap;opacity:0}#pops .neg{color:#ff7a66}#pops .go2{animation:pop 1s ease-out}@keyframes pop{0%{opacity:0;margin-top:14px}15%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-64px}}
-#total{font-weight:800;font-size:clamp(56px,11vw,112px)!important;line-height:1;font-variant-numeric:tabular-nums}#rank{color:#ffd23c;font-weight:800;font-size:clamp(20px,3vw,28px)!important}
-.res{display:flex;flex-wrap:wrap;gap:14px 56px}.res dl{display:grid;grid-template-columns:auto auto;gap:1px 22px;margin:0;font-size:17px}.res dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.res ol{margin:0;padding-left:1.3em;font-size:17px}.res .me{color:#ffd23c}
-#bub .mad{background:#e0301c;color:#fff;font-size:22px;font-weight:800;animation:mad .12s infinite alternate}@keyframes mad{from{margin-left:-2px}to{margin-left:2px}}@media(prefers-reduced-motion:reduce){#bub .mad{animation:none}}
-#hearts{display:flex;gap:5px;justify-content:flex-end;padding:3px 0}
-#hearts i{width:20px;height:16px;border-radius:10px 10px 4px 4px;background:#ff8a1f;box-shadow:inset 0 -4px #b5530a}
-#hearts i.off{background:#4a403b;box-shadow:none}
-#speed{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));text-align:right;text-shadow:0 2px 8px #000c}
-#kmh{font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
-#turbo{width:150px;height:12px;border-radius:6px;background:#0008;border:2px solid #fff;margin-top:4px;overflow:hidden}
-#turbo i{display:block;height:100%;width:0;background:#ff8a1f}
-#toast{position:absolute;left:50%;top:max(25%,218px);transform:translateX(-50%);text-align:center;font-weight:800;font-size:clamp(24px,5vw,42px);line-height:1.2;white-space:nowrap;text-shadow:0 3px 0 #0009,0 0 16px #0009;opacity:0;transition:opacity .2s}
-#say{position:absolute;left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:min(640px,94vw)}#say p{margin:0;background:#000a;border-radius:9px;padding:2px 12px;font-size:17px;line-height:1.4;text-align:center;display:none}#say p.on{display:block}#say b{font-weight:600;margin-right:8px}#say b::after{content:':'}
-.on{opacity:1!important}
-#road{font-size:14px;line-height:1.3}
-#map{position:absolute;inset:auto;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:184px;height:184px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 14px #0006}
-#nav{position:absolute;left:50%;top:calc(106px + env(safe-area-inset-top));transform:translateX(-50%);background:#0d6b45;border:2px solid #fff;border-radius:9px;padding:3px 14px;font-weight:600;font-size:17px;white-space:nowrap;opacity:0;transition:opacity .2s}
-@media(max-width:600px){#say{top:calc(252px + env(safe-area-inset-top))}#say p{font-size:15px}}
-#sig{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#111d;border:2px solid #fff;border-radius:9px;padding:3px 10px;font-weight:600;font-size:20px;opacity:0;transition:opacity .2s}
-#cop{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1f57;border:2px solid #fff;border-radius:9px;padding:3px 14px 7px;font-size:18px;white-space:nowrap;opacity:0;transition:opacity .2s}#cop div{height:5px;border-radius:3px;background:#ffffff40;overflow:hidden;margin-top:3px}#cop div i{display:block;height:100%;width:0;background:#ff4a36}
-#hud.chase:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 90px 0 90px -60px #2850ff,inset -90px 0 90px -60px #ff2020;animation:cop .5s steps(1) infinite}@keyframes cop{50%{box-shadow:inset 90px 0 90px -60px #ff2020,inset -90px 0 90px -60px #2850ff}}@media(prefers-reduced-motion:reduce){#hud.chase:before{animation:none}}
-#sig i{width:20px;height:20px;border-radius:50%;background:#f33}
-#bub b{position:absolute;left:0;top:0;background:#fff;color:#1c1c1c;border-radius:13px;padding:3px 12px;font-weight:600;font-size:16px;white-space:nowrap;opacity:0}
-#legs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-#legs button{font-size:16px;min-height:44px;padding:0 15px;border-radius:9px;background:#0009;border:2px solid #fff8}
-#legs button[aria-pressed=true]{background:#fff;color:#14202c;border-color:#fff}
-.src{font-size:13px!important}.src a{color:inherit}.row{display:flex;flex-wrap:wrap;gap:12px}.alt{background:#2b4a63!important;box-shadow:0 5px 0 #152a3a!important}
-#start{background-size:cover;background-position:center}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#1b1d2b;font-size:22px;font-weight:600}
-.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(20px,5vw,64px);padding-bottom:calc(clamp(20px,5vw,56px) + env(safe-area-inset-bottom));background:linear-gradient(90deg,#08131fe0,#08131f88 48%,#08131f00 80%)}
-h1{margin:0;font-size:clamp(44px,8vw,86px);line-height:1.12;font-weight:800;text-shadow:0 5px 0 #c4470e}
-h2{margin:0;font-size:clamp(34px,6vw,56px);line-height:1.15}
-.panel p{margin:0;max-width:30em;font-size:18px}
-.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
-.keys b{background:#fff;color:#14202c;border-radius:5px;padding:0 8px;margin-right:5px}
-button{font:600 19px Kanit,"Sukhumvit Set",sans-serif;color:#fff;border:0;cursor:pointer}
-button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.go{background:#f26a1b;border-radius:12px;padding:12px 34px;font-size:24px;box-shadow:0 5px 0 #a33e08}
-.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a33e08}
-#tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
-#tools button{background:#0009;border-radius:10px;min-height:44px;padding:0 15px;font-size:15px;white-space:nowrap}
-#touch{display:none}
-#touch button{position:fixed;width:80px;height:80px;border-radius:50%;background:#0007;border:3px solid #fffb;touch-action:none}
-#touch svg{width:38px;height:38px;fill:#fff;display:block;margin:auto;pointer-events:none}
-
-@media(max-width:600px){#map{width:96px;height:96px;bottom:auto;top:calc(104px + env(safe-area-inset-top))}#nav{font-size:15px;top:calc(210px + env(safe-area-inset-top))}#sign{padding:4px 10px 7px;border-width:2px}#meter{padding:3px 9px}#hearts i{width:16px;height:13px}.panel{background:linear-gradient(0deg,#08131ff0,#08131f99 60%,#08131f00)}}
-/* เล่นกับเพื่อน */
-#lobby{overflow-y:auto;justify-content:flex-start;background:linear-gradient(90deg,#08131ff2,#08131fcc 55%,#08131f40)}#lobby>:first-child{margin-top:auto}#lobby label{max-width:min(420px,86vw)}#lobby label input{display:block;margin-top:4px}
-@media(max-height:640px){#lobby{padding-top:18px;padding-bottom:18px;gap:8px}#lobby h2{font-size:30px}#lobby #nCode{font-size:44px}#lobby .go{padding:8px 24px;font-size:20px}#lobby #nList li{font-size:16px;padding:3px 12px}}
-@media(max-width:1180px){#tools.net{gap:5px}#tools.net button{padding:0 8px;font-size:13px}#tools.net #bV{display:none}}
-#lobby label{display:block;font-size:16px;margin-top:10px}#lobby .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}#lobby input{font:600 22px Kanit,"Sukhumvit Set",sans-serif;color:#14202c;background:#fff;border:0;border-radius:10px;padding:8px 14px;width:min(300px,76vw);min-height:48px;box-sizing:border-box}#lobby #nIn{width:150px;letter-spacing:.14em;text-transform:uppercase}#lobby input:focus-visible{outline:4px solid #ffd23c;outline-offset:2px}
-#nNote.bad{color:#ffb3a6}#nCode{font-weight:800;font-size:clamp(46px,9vw,84px);letter-spacing:.1em;line-height:1;user-select:all}#nList{list-style:none;margin:10px 0;padding:0;display:grid;gap:5px;width:min(440px,86vw)}#nList li{display:flex;justify-content:space-between;gap:16px;border-left:8px solid;background:#0008;border-radius:8px;padding:6px 14px;font-size:19px}#nList span{opacity:.85;font-variant-numeric:tabular-nums}
-#nGoals{display:flex;flex-wrap:wrap;gap:8px}#nGoals button{background:#0009;border-radius:10px;padding:8px 14px;font-size:16px;min-height:44px}#nGoals [aria-pressed=true]{background:#fff;color:#14202c}#nGoals button:disabled{cursor:default}#nGo:disabled{opacity:.55;cursor:default}#nOut{background:#0009;border-radius:10px;padding:8px 18px;min-height:44px;font-size:16px}
-#tags b{position:absolute;left:0;top:0;background:#000b;border:2px solid;border-radius:8px;padding:0 9px;font-weight:600;font-size:16px;white-space:nowrap;opacity:0}
-#board{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(140px + env(safe-area-inset-top));margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:15px;min-width:170px}#board li{display:flex;justify-content:space-between;gap:12px;background:#000a;border-left:6px solid;border-radius:6px;padding:2px 10px;font-variant-numeric:tabular-nums}#board li.me{background:#fff;color:#14202c}
-@media(max-width:600px){#board{top:calc(212px + env(safe-area-inset-top));font-size:13px;min-width:130px}#tags b{font-size:13px}}
-/* โทรศัพท์และแท็บเล็ต */
-.panel{overflow-y:auto;touch-action:pan-y;justify-content:flex-start;overscroll-behavior:contain}.panel>:first-child{margin-top:auto}.panel>*{flex-shrink:0}.tips{display:none}details.src{max-width:54em}details.src summary{cursor:pointer;min-height:32px;display:flex;align-items:center;text-decoration:underline}
-button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}button{touch-action:manipulation}
-#bS{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(72px + env(safe-area-inset-bottom));width:166px;height:88px;border-radius:44px;background:#0007;border:3px solid #fffb;touch-action:none}#bS i{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 3px 10px #0008;pointer-events:none}#touch #bS svg{position:absolute;top:28px;width:28px;height:28px}#bS svg:first-of-type{left:9px}#bS svg:last-of-type{right:9px}
-@media(pointer:coarse){
- #touch.live{display:block}.keys{display:none}.tips{display:block}.panel{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right));padding-top:calc(18px + env(safe-area-inset-top))}
- #bR{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:176px;height:172px;touch-action:none}#touch #bR button{position:absolute;touch-action:none}
- #touch #bG{right:0;bottom:0;width:98px;height:98px;background:#1f9d55d9;font-size:20px}#touch #bB{left:0;bottom:0;width:72px;height:72px;background:#b3261ecc;font-size:16px;line-height:1.25}#touch #bT{right:14px;top:0;width:68px;height:68px;background:#f26a1bd9;font-size:15px;padding:0}
- #touch #bH2{left:2px;top:8px;width:74px;height:74px;background:#d99a00e6;font-size:15px;line-height:1.1;padding:0}#touch #bH2 svg{width:26px;height:26px}#touch .ts{width:80px;height:60px;border-radius:16px;bottom:calc(168px + env(safe-area-inset-bottom));padding:0}#touch .ts svg{width:40px;height:40px;fill:#ffb52e}#touch .ts.lit{background:#ff9a18;animation:sig .66s steps(2,jump-none) infinite}#touch .ts.lit svg{fill:#fff}@keyframes sig{from{opacity:1}to{opacity:.55}}#touch #bQ2{left:calc(14px + env(safe-area-inset-left))}#touch #bE2{left:calc(100px + env(safe-area-inset-left))}#touch button.dn{filter:brightness(1.5);transform:scale(.94)}#tools #bH,#tools #bQ,#tools #bE{display:none}#tools button,#tools.net button{width:62px}
- #tools,#tools.net{gap:5px;width:max-content;max-width:calc(100vw - 12px)}#tools button,#tools.net button{font-size:0;padding:0;width:50px;height:48px;border:2px solid #fff5}#tools button::after{content:attr(data-s);font-size:15px}#tools button:active{background:#fff6}#tools #bM{display:none}#tools.net #bV{display:block}
- #speed{bottom:calc(252px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}#kmh{font-size:38px}#turbo{width:100px;margin-left:auto}
- #map{width:96px;height:96px;bottom:auto;top:calc(112px + env(safe-area-inset-top))}#board{top:calc(216px + env(safe-area-inset-top));font-size:13px;min-width:130px}
- #time{font-size:40px}#cop{bottom:calc(252px + env(safe-area-inset-bottom))}#toast{max-width:96vw;white-space:normal;width:max-content}
-}
-@media(pointer:coarse) and (max-width:600px){#nav{top:calc(112px + env(safe-area-inset-top));left:118px;transform:none;max-width:calc(100vw - 132px);white-space:normal;font-size:14px;line-height:1.3}#cop{bottom:calc(326px + env(safe-area-inset-bottom))}}
-@media(pointer:coarse) and (max-height:520px){h1{font-size:40px}.panel p{font-size:16px;max-width:38em}.panel{gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.go{padding:8px 24px;font-size:20px}
- #time{font-size:36px}#sig{top:calc(56px + env(safe-area-inset-top));font-size:17px}#nav{top:calc(94px + env(safe-area-inset-top));font-size:15px}#bS,#bR{bottom:calc(12px + env(safe-area-inset-bottom))}#bS{width:156px;height:84px}#touch .ts{width:75px;height:56px;bottom:calc(104px + env(safe-area-inset-bottom))}#touch #bE2{left:calc(95px + env(safe-area-inset-left))}#touch #bH2{top:4px;width:72px;height:72px}#bR{height:162px}#touch #bG{width:90px;height:90px}#speed{bottom:auto;top:calc(114px + env(safe-area-inset-top))}#kmh{font-size:32px}
- #map{width:84px;height:84px;top:calc(110px + env(safe-area-inset-top))}#board{top:calc(110px + env(safe-area-inset-top));left:calc(106px + env(safe-area-inset-left))}#tools,#tools.net{bottom:calc(8px + env(safe-area-inset-bottom));gap:4px}#tools button,#tools.net button{width:44px;height:44px}#cop{bottom:calc(58px + env(safe-area-inset-bottom));font-size:15px}}
-@media(pointer:coarse) and (min-width:700px) and (min-height:700px){#map{width:150px;height:150px}#board{top:calc(272px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-width:375px) and (orientation:portrait){#bS{width:152px}#touch .ts{width:73px}#touch #bE2{left:calc(93px + env(safe-area-inset-left))}#bR{width:168px}#touch #bG{width:92px;height:92px}}
-@media(pointer:coarse) and (max-width:350px){#bS{width:128px}#touch .ts{width:61px}#touch #bE2{left:calc(81px + env(safe-area-inset-left))}#touch #bH2{width:66px;height:66px}#bR{width:160px}#touch #bG{width:88px;height:88px}#touch #bB{width:66px;height:66px}#sign{max-width:118px}#dest{font-size:14px}#left{font-size:13px}#road{display:none}#time{font-size:34px}#nav{top:calc(126px + env(safe-area-inset-top))}#map{top:calc(126px + env(safe-area-inset-top))}#board{top:calc(230px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (orientation:portrait){#say{top:calc(214px + env(safe-area-inset-top))}#toast{top:calc(272px + env(safe-area-inset-top));font-size:24px}#touch.fp::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(176px + env(safe-area-inset-bottom));background:linear-gradient(#1d1513,#0c0908 40%);border-top:2px solid #3b2a25}.fp #speed{bottom:auto;top:calc(156px + env(safe-area-inset-top))}.fp #kmh{font-size:30px}.fp #cop{bottom:calc(336px + env(safe-area-inset-bottom))}}
-@media(pointer:coarse) and (orientation:portrait) and (min-width:700px){#say{top:calc(150px + env(safe-area-inset-top))}}
-/* มือถือแนวนอน: ข้อความทุกชนิดอยู่แถบบนสุดหรือริมจอ ไม่ทับถนน */
-@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#sign{max-width:176px}#dest{font-size:16px}#time{margin-left:auto;font-size:24px;padding-top:4px}#nav{top:calc(8px + env(safe-area-inset-top));font-size:13px;padding:1px 10px;max-width:calc(100vw - 400px);overflow:hidden;text-overflow:ellipsis}#say{top:calc(38px + env(safe-area-inset-top));max-width:calc(100vw - 400px);gap:2px}#say p{font-size:13px;line-height:1.3;padding:1px 9px;background:#0008}#sig{left:auto;right:calc(124px + env(safe-area-inset-right));top:calc(44px + env(safe-area-inset-top));transform:none;font-size:15px;padding:1px 8px}#sig i{width:15px;height:15px}#toast{left:auto;right:calc(14px + env(safe-area-inset-right));top:calc(166px + env(safe-area-inset-top));transform:none;text-align:right;font-size:14px;max-width:36vw;text-shadow:0 2px 0 #0009,0 0 8px #0009}#toast.big{right:auto;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);font-size:44px}#pops b{left:calc(108px + env(safe-area-inset-left))!important;top:calc(166px + env(safe-area-inset-top));transform:none;font-size:13px}#pops b:nth-child(even){top:calc(186px + env(safe-area-inset-top))}#combo{right:calc(124px + env(safe-area-inset-right));top:calc(76px + env(safe-area-inset-top));font-size:16px}}
-/* มือถือแนวตั้ง: ข้อความทุกชนิดอยู่ช่องว่างข้างแผนที่ เหนือเส้นขอบฟ้า ไม่ทับถนน */
-@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){#nav{font-size:12px;padding:1px 8px}#say{left:calc(118px + env(safe-area-inset-left));top:calc(138px + env(safe-area-inset-top));transform:none;align-items:flex-start;max-width:calc(100vw - 132px);gap:2px}#say p{font-size:12px;line-height:1.35;padding:1px 8px;text-align:left;background:#0008}#say b{margin-right:5px}#toast{left:calc(150px + env(safe-area-inset-left));top:calc(212px + env(safe-area-inset-top));transform:none;text-align:left;font-size:14px;max-width:calc(100vw - 164px);text-shadow:0 2px 0 #0009,0 0 8px #0009}#toast.big{left:50%;top:calc(250px + env(safe-area-inset-top));transform:translateX(-50%);font-size:52px}#pops b{left:calc(150px + env(safe-area-inset-left))!important;top:calc(250px + env(safe-area-inset-top));transform:none;font-size:13px}#pops b:nth-child(even){top:calc(268px + env(safe-area-inset-top))}.fp #speed{top:calc(250px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-width:350px) and (orientation:portrait){#say{top:calc(166px + env(safe-area-inset-top))}#toast{top:calc(228px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:520px){#pops .go2{animation-name:pops}@keyframes pops{0%{opacity:0;margin-top:5px}15%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-5px}}}
-/* ป้ายสายตรวจบนมือถือ: ใช้ช่องเดียวกับป้ายนำทางด้านบน ป้ายนำทางหลบลงมาแถวล่าง */
-@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){#cop,.fp #cop{bottom:auto;left:calc(118px + env(safe-area-inset-left));top:calc(104px + env(safe-area-inset-top));transform:none;font-size:12px;line-height:1.45;padding:3px 8px 4px;border-width:1.5px}#cop div{height:3px;margin-top:1px}.chase #nav{top:calc(232px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));max-width:calc(100vw - 164px)}}
-@media(pointer:coarse) and (max-width:350px) and (orientation:portrait){#cop,.fp #cop{top:calc(126px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#cop,.fp #cop{bottom:auto;top:calc(4px + env(safe-area-inset-top));font-size:13px;line-height:1.45;padding:3px 10px 4px;max-width:calc(100vw - 400px)}#cop div{height:3px;margin-top:1px}.chase #nav{top:calc(82px + env(safe-area-inset-top))}}
-@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#score{font-size:22px}#sig{right:calc(132px + env(safe-area-inset-right))}}
-@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){.fp.chase #speed{top:calc(264px + env(safe-area-inset-top))}}
-@media(pointer:coarse){#hud.chase:before{box-shadow:inset 5px 0 #2850ff,inset -5px 0 #ff2020,inset 26px 0 22px -20px #2850ff,inset -26px 0 22px -20px #ff2020;animation-name:cops}@keyframes cops{50%{box-shadow:inset 5px 0 #ff2020,inset -5px 0 #2850ff,inset 26px 0 22px -20px #ff2020,inset -26px 0 22px -20px #2850ff}}}
-/* ไอเทมที่ออกฤทธิ์อยู่: ไอคอนกับแถบเวลา */
-#buffs{position:absolute;left:calc(214px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:5px}#buffs div{width:44px;height:44px;border-radius:10px;border:2px solid #ffd98a;background:#101820b0 center/74% no-repeat;position:relative;overflow:hidden}#buffs i{position:absolute;left:0;bottom:0;height:5px;background:#ffd23c}
-@media(pointer:coarse){#buffs{gap:3px;left:calc(14px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}#buffs div{width:32px;height:32px;border-width:1.5px;border-radius:8px}#buffs i{height:4px}}
-@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#buffs{left:calc(178px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}#buffs div{width:28px;height:28px}}
-@media(pointer:coarse) and (orientation:portrait){#buffs{flex-wrap:wrap-reverse;max-width:88px;bottom:calc(14px + env(safe-area-inset-bottom))}#buffs div{width:27px;height:27px}}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6a13'/%3E%3Cpath transform='translate(3.500 4)' fill='%23fffdf2' fill-rule='evenodd' d='M12 3a9.500 9.500 0 0 0-9.500 9.500V16A3.500 3.500 0 0 0 6 19.500h8.300c.6 0 1.100-.4 1.300-1l.9-3h4.500a.8.8 0 0 0 .8-.8v-1.200C21.800 7.500 17.500 3 12 3zM13 8h5.600c.7 1 1.100 2.100 1.200 3.500H13.800A1.800 1.800 0 0 1 12 9.700V9a1 1 0 0 1 1-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css?v=fad606c6">
+<link rel="stylesheet" href="ui.css?v=bc8c8904">
 </head>
 <body>
 <canvas id="c" aria-label="เกมขับมอเตอร์ไซค์ในกรุงเทพ"></canvas>
@@ -133,36 +16,47 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
   <div id="top">
     <div id="sign"><div id="dest"></div><div id="road"></div><div id="left"></div><div id="bar"><i></i></div></div>
     <div id="time">60</div>
-    <div id="meter"><div id="score">0</div><div id="cash">0 ฿</div><div id="hearts" aria-label="หมวกกันน็อกที่เหลือ"><i></i><i></i><i></i></div></div>
+    <div id="meter"><div id="score">0</div><div id="cash">0 ฿</div><div id="hearts" role="img" aria-label="หมวกกันน็อกที่เหลือ"><i data-ic="hat"></i><i data-ic="hat"></i><i data-ic="hat"></i></div></div>
   </div>
-  <canvas id="map" width="400" height="400" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="buffs"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
-  <div id="speed"><span id="kmh">0</span> กม./ชม.<div id="turbo"><i></i></div></div>
+  <canvas id="map" width="408" height="408" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b data-ic="cop"><span></span></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="buffs"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
+  <div id="speed"><svg viewBox="0 0 176 138" aria-hidden="true"><path d="M31.400 121A74 74 0 1 1 144.600 121" stroke="#14123acc"/><path id="turbo" d="M31.400 121A74 74 0 1 1 144.600 121" stroke="#ff6a13" pathLength="100" stroke-dasharray="0 200"/></svg><span id="kmh">0</span><small>กม./ชม.</small></div>
 </div>
 <div id="touch">
-  <div id="bS" role="slider" aria-label="แป้นเลี้ยว ลากซ้ายขวา" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></div>
-  <button id="bQ2" class="ts" aria-label="ไฟเลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg></button><button id="bE2" class="ts" aria-label="ไฟเลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></button>
-  <div id="bR"><button id="bH2" data-k="horn" aria-label="บีบแตร"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm12.5-1.5v9a5 5 0 0 0 0-9zm0-4v2.2a7 7 0 0 1 0 12.6v2.2a9 9 0 0 0 0-17z"/></svg>แตร</button><button id="bT" data-k="boost">เทอร์โบ</button><button id="bB" data-k="down">เบรก<br>ถอย</button><button id="bG" data-k="up">คันเร่ง</button></div>
+  <div id="bS" role="slider" aria-label="แป้นเลี้ยว ลากซ้ายขวา" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></div>
+  <button id="bQ2" class="ts" aria-label="ไฟเลี้ยวซ้าย" data-ic="sigL"></button><button id="bE2" class="ts" aria-label="ไฟเลี้ยวขวา" data-ic="sigR"></button>
+  <div id="bR"><button id="bH2" data-k="horn" data-ic="horn">แตร</button><button id="bT" data-k="boost" data-ic="boost">เทอร์โบ</button><button id="bB" data-k="down" data-ic="brake" aria-label="เบรก กดค้างตอนจอดเพื่อถอยหลัง">เบรก</button><button id="bG" data-k="up" data-ic="gas">คันเร่ง</button></div>
 </div>
-<div id="tools" class="hide"><button id="bQ" data-s="◀" aria-label="ไฟเลี้ยวซ้าย">◀ ไฟเลี้ยว</button><button id="bE" data-s="▶" aria-label="ไฟเลี้ยวขวา">ไฟเลี้ยว ▶</button><button id="bP" data-s="พัก">พัก</button><button id="bH" data-s="แตร">แตร</button><button id="bTaunt" data-s="แซว" class="hide">ตะโกนแซว</button><button id="bV" data-s="มุม">มุมคนขี่</button><button id="bM" data-s="เสียง">ปิดเสียง</button></div>
-<div id="start" class="panel">
-  <h1>วินซิ่งกรุงเทพ</h1>
-  <p>มุดรถติดบนเส้นทางจริง อารีย์ถึงวัดอรุณ 14 กม. ส่งผู้โดยสารให้ทันเวลา เฉียดรถได้ทิป เทอร์โบกดได้ไม่จำกัด แต่เร็วนานไปสายตรวจจะไล่ เส้นเหลืองคู่ข้ามไปเลนสวนได้ ชนแรงได้ 3 ครั้ง เก็บหมวกหรือส่งสำเร็จได้คืน 1</p>
-  <div class="keys"><span><b>↑ ↓</b>เร่ง / เบรก (กดค้างตอนจอด = ถอยหลัง)</span><span><b>← →</b>เลี้ยว</span><span><b>Q E</b>ไฟเลี้ยวซ้าย / ขวา</span><span><b>Space</b>เทอร์โบ</span><span><b>H</b>แตร</span><span><b>C</b>มุมคนขี่</span><span><b>P</b>พัก</span><span><b>T</b>ตะโกนแซวเพื่อน (ออนไลน์)</span></div>
-  <div><p>เริ่มจาก</p><div id="legs"></div></div>
-  <p id="best"></p>
-  <div class="row"><button class="go" id="bGo">ออกรถ</button><button class="go alt" id="bNet">เล่นกับเพื่อน</button><button class="go alt hide" id="bF">เต็มจอ</button></div>
-  <p class="tips">นิ้วขวากดคันเร่งค้างเพื่อไป ปล่อยแล้วรถไหลช้าลงเอง เลื่อนนิ้วขึ้นไปที่เทอร์โบได้เลย นิ้วซ้ายลากแป้นเลี้ยว เบรกค้างตอนจอดคือถอยหลัง ลูกศรสีเหลืองคือไฟเลี้ยว</p>
-  <details class="src"><summary>เครดิตภาพ เสียง และแผนที่</summary>ถนน ตึก และรางรถไฟฟ้าจาก © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ความสูงตึกบางส่วนเป็นค่าประมาณ ภาพดาวเทียม <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูล Copernicus Sentinel 2016 ที่ดัดแปลงแล้ว) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ปรับสีและทับขอบตึก เสียงท่อ แตร ไซเรน และเสียงบรรยากาศกรุงเทพจากเสียงอัดจริง freesound.org (CC0) รูปบนป้ายมีมจาก Wikimedia Commons: หมูเด้ง © MGR Online (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) ชิบะ © Maja Dumat และควอกกา © Simon_sees (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) Grumpy Cat © Gage Skidmore (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>) ตัวเงินตัวทอง © Kriti Sachdeva (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) <a href="https://commons.wikimedia.org/wiki/File:Capybara.jpg">คาปิบารา</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) กบ CEKeech (CC0) ภาพเขียน Joseph Ducreux ครอปและใส่ข้อความเพิ่ม จอ LED คือโฆษณาวิทยาลัยอาชีวศึกษาเอเซีย เสียงพูดสร้างด้วย AI จาก ElevenLabs</details>
+<div id="tools" class="hide"><button id="bP" data-ic="pause" aria-label="พัก" title="พัก"><kbd>P</kbd></button><button id="bV" data-ic="eye"><kbd>C</kbd></button><button id="bQ" data-ic="sigL" aria-label="ไฟเลี้ยวซ้าย" title="ไฟเลี้ยวซ้าย"><kbd>Q</kbd></button><button id="bE" data-ic="sigR" aria-label="ไฟเลี้ยวขวา" title="ไฟเลี้ยวขวา"><kbd>E</kbd></button><button id="bH" data-ic="horn" aria-label="แตร" title="แตร"><kbd>H</kbd></button><button id="bTaunt" data-ic="shout" aria-label="ตะโกนแซวเพื่อน" title="ตะโกนแซวเพื่อน" class="hide"><kbd>T</kbd></button><button id="bM" data-ic="sound" aria-label="ปิดเสียง" title="ปิดเสียง"><kbd>M</kbd></button></div>
+<div id="start" class="panel"><div class="sheet">
+  <div class="hd"><h1>วินซิ่งกรุงเทพ</h1><div class="tape"></div><p id="trip"></p></div>
+  <div class="mapbox"><div id="atlas"><canvas id="big" aria-hidden="true"></canvas><div id="legs" role="group" aria-label="เลือกจุดเริ่ม"></div></div></div>
+  <div class="bd">
+    <div class="row"><button class="go grow" id="bGo" data-ic="play">ออกรถ</button><button class="go alt" id="bNet" data-ic="friends">เล่นกับเพื่อน</button><button class="go alt hide" id="bF" data-ic="full" aria-label="เต็มจอ" title="เต็มจอ"></button></div>
+    <div class="keys"><span><kbd>↑</kbd><kbd>↓</kbd>เร่ง เบรก</span><span><kbd>←</kbd><kbd>→</kbd>เลี้ยว</span><span><kbd>Space</kbd>เทอร์โบ</span><span><kbd>H</kbd>แตร</span></div>
+    <p id="best"></p>
+    <div class="links"><details id="how"><summary>วิธีเล่น</summary><ul>
+      <li>ส่งผู้โดยสารให้ทันเวลา มุดเฉียดรถได้ทิป</li><li>ชนแรงได้ 3 ครั้ง เก็บหมวกหรือส่งสำเร็จได้คืน 1 ใบ</li><li>เทอร์โบกดได้ไม่จำกัด แต่เร็วนานไปสายตรวจจะไล่</li><li>เส้นเหลืองคู่ข้ามไปเลนสวนได้</li><li>บนแผนที่ เส้นแดงคือรถติด เส้นเหลืองคือรถเคลื่อนช้า</li>
+      <li class="tips">นิ้วขวากดคันเร่งค้าง เลื่อนขึ้นไปที่เทอร์โบได้เลย นิ้วซ้ายลากแป้นเลี้ยว</li><li>เบรกค้างตอนจอดคือถอยหลัง</li></ul></details>
+    <details class="src"><summary>เครดิตภาพ เสียง และแผนที่</summary>ถนน ตึก และรางรถไฟฟ้าจาก © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ความสูงตึกบางส่วนเป็นค่าประมาณ ภาพดาวเทียม <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูล Copernicus Sentinel 2016 ที่ดัดแปลงแล้ว) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ปรับสีและทับขอบตึก เสียงท่อ แตร ไซเรน และเสียงบรรยากาศกรุงเทพจากเสียงอัดจริง freesound.org (CC0) รูปบนป้ายมีมจาก Wikimedia Commons: หมูเด้ง © MGR Online (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) ชิบะ © Maja Dumat และควอกกา © Simon_sees (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) Grumpy Cat © Gage Skidmore (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>) ตัวเงินตัวทอง © Kriti Sachdeva (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) <a href="https://commons.wikimedia.org/wiki/File:Capybara.jpg">คาปิบารา</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) กบ CEKeech (CC0) ภาพเขียน Joseph Ducreux ครอปและใส่ข้อความเพิ่ม จอ LED คือโฆษณาวิทยาลัยอาชีวศึกษาเอเซีย เสียงพูดสร้างด้วย AI จาก ElevenLabs ฟอนต์ Pattaya และ Bai Jamjuree โดย Cadson Demak (SIL OFL 1.1)</details></div>
+  </div></div>
 </div>
-<div id="lobby" class="panel hide">
-  <h2 id="nTitle">เล่นกับเพื่อน</h2><p id="nNote" role="status"></p>
-  <div id="nJoin"><label>ชื่อของเรา<input id="nName" maxlength="14" autocomplete="off" spellcheck="false"></label><div class="row"><button class="go" id="nMake">เปิดห้องใหม่</button></div><label>หรือใส่รหัสห้อง<span class="row"><input id="nIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go alt" id="nEnter">เข้าห้อง</button></span></label><p class="src">ผู้เล่นในห้องเชื่อมต่อถึงกันโดยตรง จึงมองเห็นหมายเลข IP ของกันได้ในทางเทคนิค เล่นกับคนที่รู้จัก</p></div>
-  <div id="nRoom" class="hide"><div class="row"><span id="nCode" aria-label="รหัสห้อง"></span><button class="go alt" id="nLink">คัดลอกลิงก์</button></div><ol id="nList"></ol><div id="nGoal"><p>เส้นทาง</p><div id="nGoals"></div></div><div class="row"><button class="go" id="nGo">เริ่มแข่ง</button></div></div>
-  <div class="row"><button id="nOut">กลับหน้าแรก</button></div>
+<div id="lobby" class="panel hide"><div class="sheet">
+  <div class="hd"><h2 id="nTitle">เล่นกับเพื่อน</h2><div class="tape"></div><p id="nNote" role="status"></p></div>
+  <div class="mapbox"></div>
+  <div class="bd"><div id="nJoin"><label>ชื่อของเรา<input id="nName" maxlength="14" autocomplete="off" spellcheck="false"></label><button class="go" id="nMake" data-ic="door">เปิดห้องใหม่</button><label for="nIn">หรือใส่รหัสห้อง</label><div class="row"><input id="nIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go alt grow" id="nEnter">เข้าห้อง</button></div><p class="src">ผู้เล่นในห้องเชื่อมต่อถึงกันโดยตรง จึงมองเห็นหมายเลข IP ของกันได้ในทางเทคนิค เล่นกับคนที่รู้จัก</p></div>
+  <div id="nRoom" class="hide"><div class="row"><div class="plate"><b id="nCode" aria-label="รหัสห้อง"></b><small>กรุงเทพมหานคร</small></div><button class="go alt" id="nLink">คัดลอกลิงก์</button></div><ol id="nList"></ol><div id="nGoal"><p>เส้นทาง</p><div id="nGoals"></div></div><button class="go" id="nGo">เริ่มแข่ง</button></div>
+  <button id="nOut" class="plain" data-ic="back">กลับหน้าแรก</button></div></div>
 </div>
-<div id="pause" class="panel hide"><h2>พักดื่มชาเย็น</h2><div class="row"><button class="go" id="bRes">ไปต่อ</button><button class="go alt" id="bM2">ปิดเสียง</button></div></div>
-<div id="over" class="panel hide"><h2 id="why"></h2><p id="total"></p><p id="rank"></p><div class="res"><dl id="sum"></dl><ol id="top5" aria-label="คะแนนสูงสุด 5 อันดับ"></ol></div><div class="row"><button class="go" id="bAgain">วิ่งอีกรอบ</button><button class="go alt" id="bMenu">เลือกจุดเริ่ม</button></div></div>
-<div id="load">กำลังสร้างกรุงเทพ...</div>
+<div id="pause" class="panel hide"><div class="sheet">
+  <div class="hd"><h2>พักดื่มชาเย็น</h2><div class="tape"></div><p id="where"></p></div><div class="mapbox"></div>
+  <div class="bd"><div class="row"><button class="go grow" id="bRes" data-ic="play">ไปต่อ</button><button class="go alt" id="bM2" data-ic="sound"><span>ปิดเสียง</span></button></div><button class="plain" id="bQuit" data-ic="back">กลับหน้าแรก</button></div></div>
+</div>
+<div id="over" class="panel hide"><div class="sheet">
+  <div class="hd"><h2 id="why"></h2><div class="tape"></div><div class="row"><div class="plate"><b id="total"></b><small>คะแนน</small></div><p id="rank"></p></div></div><div class="mapbox"></div>
+  <div class="bd"><div class="row"><button class="go grow" id="bAgain" data-ic="retry">วิ่งอีกรอบ</button><button class="go alt" id="bMenu" data-ic="pin">เลือกจุดเริ่ม</button></div><div class="res"><dl id="sum"></dl><ol id="top5" aria-label="คะแนนสูงสุด 5 อันดับ"></ol></div></div></div>
+</div>
+<div id="load"><b>วินซิ่งกรุงเทพ</b><i></i>กำลังสร้างกรุงเทพ...</div>
+<script src="icons.js?v=f6c4feb5"></script>
 <script src="lib/three.min.js?v=a13f10ad"></script>
 <script src="map.js?v=e3313769"></script>
 <script src="art/art.js?v=d8cf5d46"></script>
@@ -173,11 +67,13 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <script src="art/ads.js?v=b06b34b4"></script>
 <script src="art/tv.js?v=1518f074"></script>
 <script src="art/sat.js?v=35880e3b"></script>
-<script src="textures.js?v=c30ca83b"></script>
+<script src="city.js?v=828e8891"></script>
+<script src="atlas.js?v=2c59d6d1"></script>
+<script src="textures.js?v=7f94599b"></script>
 <script src="models.js?v=0eb19e5b"></script>
 <script src="post.js?v=a2dab290"></script>
 <script src="lib/peerjs.min.js?v=63e15ecc"></script>
-<script src="online.js?v=3d8fc8b7"></script>
-<script src="game.js?v=daf57744"></script>
+<script src="online.js?v=55793a28"></script>
+<script src="game.js?v=9f878151"></script>
 </body>
 </html>
