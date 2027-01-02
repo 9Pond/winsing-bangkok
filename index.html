@@ -8,7 +8,7 @@
 <meta name="claude:search" content="เกมขับมอเตอร์ไซค์ 3D บนแผนที่จริงของกรุงเทพ จากอารีย์ถึงวัดอรุณ มุดรถติดไปส่งผู้โดยสารให้ทันเวลา มีคนขับเมาและเหตุการณ์ข้างทาง A 3D Bangkok motorcycle taxi game on real OpenStreetMap streets at dusk, with dense traffic jams, minimap and street events; keyboard or touch.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6a13'/%3E%3Cpath transform='translate(3.500 4)' fill='%23fffdf2' fill-rule='evenodd' d='M12 3a9.500 9.500 0 0 0-9.500 9.500V16A3.500 3.500 0 0 0 6 19.500h8.300c.6 0 1.100-.4 1.300-1l.9-3h4.500a.8.8 0 0 0 .8-.8v-1.200C21.800 7.500 17.500 3 12 3zM13 8h5.600c.7 1 1.100 2.100 1.200 3.500H13.800A1.800 1.800 0 0 1 12 9.700V9a1 1 0 0 1 1-1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css?v=fad606c6">
-<link rel="stylesheet" href="ui.css?v=02cad993">
+<link rel="stylesheet" href="ui.css?v=4844754b">
 </head>
 <body>
 <canvas id="c" aria-label="เกมขับมอเตอร์ไซค์ในกรุงเทพ"></canvas>
@@ -31,12 +31,12 @@
   <div class="hd"><h1>วินซิ่งกรุงเทพ</h1><div class="tape"></div><p id="trip"></p></div>
   <div class="mapbox"><div id="atlas"><canvas id="big" aria-hidden="true"></canvas><div id="legs" role="group" aria-label="เลือกจุดเริ่ม"></div></div></div>
   <div class="bd">
-    <div class="row"><button class="go grow" id="bGo" data-ic="play">ออกรถ</button><button class="go alt" id="bNet" data-ic="friends">เล่นกับเพื่อน</button><button class="go alt hide" id="bF" data-ic="full" aria-label="เต็มจอ" title="เต็มจอ"></button></div>
+    <div class="row"><button class="go grow" id="bGo" data-ic="play">ออกรถ</button><button class="go alt" id="bNet" data-ic="friends">เล่นกับเพื่อน</button><button class="go alt" id="bSet" data-ic="gear" aria-label="ตั้งค่า" title="ตั้งค่า"></button><button class="go alt hide" id="bF" data-ic="full" aria-label="เต็มจอ" title="เต็มจอ"></button></div>
     <div class="keys"><span><kbd>↑</kbd><kbd>↓</kbd>เร่ง เบรก</span><span><kbd>←</kbd><kbd>→</kbd>เลี้ยว</span><span><kbd>Space</kbd>เทอร์โบ</span><span><kbd>H</kbd>แตร</span></div>
     <p id="best"></p>
     <div class="links"><details id="how"><summary>วิธีเล่น</summary><ul>
       <li>ส่งผู้โดยสารให้ทันเวลา มุดเฉียดรถได้ทิป</li><li>ชนแรงได้ 3 ครั้ง เก็บหมวกหรือส่งสำเร็จได้คืน 1 ใบ</li><li>เทอร์โบกดได้ไม่จำกัด แต่เร็วนานไปสายตรวจจะไล่</li><li>เส้นเหลืองคู่ข้ามไปเลนสวนได้</li><li>บนแผนที่ เส้นแดงคือรถติด เส้นเหลืองคือรถเคลื่อนช้า</li>
-      <li class="tips">นิ้วขวากดคันเร่งค้าง เลื่อนขึ้นไปที่เทอร์โบได้เลย นิ้วซ้ายลากแป้นเลี้ยว</li><li>เบรกค้างตอนจอดคือถอยหลัง</li></ul></details>
+      <li class="tips">นิ้วขวากดคันเร่งค้าง เลื่อนขึ้นไปที่เทอร์โบได้เลย นิ้วซ้ายลากแป้นเลี้ยว หรือเปลี่ยนเป็นปุ่มแตะซ้ายขวาได้ในตั้งค่า</li><li>เบรกค้างตอนจอดคือถอยหลัง</li><li>ฝนตกถนนลื่น เบรกยาวขึ้น เปลี่ยนอากาศกับจำนวนรถได้ในตั้งค่า</li><li>เห็นโจรกระชากสร้อย ขี่ประกบ 2 วินาทีได้รางวัล</li></ul></details>
     <details class="src"><summary>เครดิตภาพ เสียง และแผนที่</summary>ถนน ตึก และรางรถไฟฟ้าจาก © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ความสูงตึกบางส่วนเป็นค่าประมาณ ภาพดาวเทียม <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูล Copernicus Sentinel 2016 ที่ดัดแปลงแล้ว) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ปรับสีและทับขอบตึก เสียงท่อ แตร ไซเรน และเสียงบรรยากาศกรุงเทพจากเสียงอัดจริง freesound.org (CC0) รูปบนป้ายมีมจาก Wikimedia Commons: หมูเด้ง © MGR Online (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) ชิบะ © Maja Dumat และควอกกา © Simon_sees (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) Grumpy Cat © Gage Skidmore (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>) ตัวเงินตัวทอง © Kriti Sachdeva (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) <a href="https://commons.wikimedia.org/wiki/File:Capybara.jpg">คาปิบารา</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) กบ CEKeech (CC0) ภาพเขียน Joseph Ducreux ครอปและใส่ข้อความเพิ่ม จอ LED คือโฆษณาวิทยาลัยอาชีวศึกษาเอเซีย เสียงพูดสร้างด้วย AI จาก ElevenLabs ฟอนต์ Pattaya และ Bai Jamjuree โดย Cadson Demak (SIL OFL 1.1)</details></div>
   </div></div>
 </div>
@@ -45,35 +45,45 @@
   <div class="mapbox"></div>
   <div class="bd"><div id="nJoin"><label>ชื่อของเรา<input id="nName" maxlength="14" autocomplete="off" spellcheck="false"></label><button class="go" id="nMake" data-ic="door">เปิดห้องใหม่</button><label for="nIn">หรือใส่รหัสห้อง</label><div class="row"><input id="nIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go alt grow" id="nEnter">เข้าห้อง</button></div><p class="src">ผู้เล่นในห้องเชื่อมต่อถึงกันโดยตรง จึงมองเห็นหมายเลข IP ของกันได้ในทางเทคนิค เล่นกับคนที่รู้จัก</p></div>
   <div id="nRoom" class="hide"><div class="row"><div class="plate"><b id="nCode" aria-label="รหัสห้อง"></b><small>กรุงเทพมหานคร</small></div><button class="go alt" id="nLink">คัดลอกลิงก์</button></div><ol id="nList"></ol><div id="nGoal"><p>เส้นทาง</p><div id="nGoals"></div></div><button class="go" id="nGo">เริ่มแข่ง</button></div>
-  <button id="nOut" class="plain" data-ic="back">กลับหน้าแรก</button></div></div>
+  <button id="nSet" class="plain" data-ic="gear">ตั้งค่า</button><button id="nOut" class="plain" data-ic="back">กลับหน้าแรก</button></div></div>
 </div>
 <div id="pause" class="panel hide"><div class="sheet">
   <div class="hd"><h2>พักดื่มชาเย็น</h2><div class="tape"></div><p id="where"></p></div><div class="mapbox"></div>
-  <div class="bd"><div class="row"><button class="go grow" id="bRes" data-ic="play">ไปต่อ</button><button class="go alt" id="bM2" data-ic="sound"><span>ปิดเสียง</span></button></div><button class="plain" id="bQuit" data-ic="back">กลับหน้าแรก</button></div></div>
+  <div class="bd"><div class="row"><button class="go grow" id="bRes" data-ic="play">ไปต่อ</button><button class="go alt" id="bM2" data-ic="sound"><span>ปิดเสียง</span></button><button class="go alt" id="bSet2" data-ic="gear">ตั้งค่า</button></div><button class="plain" id="bQuit" data-ic="back">กลับหน้าแรก</button></div></div>
 </div>
 <div id="over" class="panel hide"><div class="sheet">
   <div class="hd"><h2 id="why"></h2><div class="tape"></div><div class="row"><div class="plate"><b id="total"></b><small>คะแนน</small></div><p id="rank"></p></div></div><div class="mapbox"></div>
   <div class="bd"><div class="row"><button class="go grow" id="bAgain" data-ic="retry">วิ่งอีกรอบ</button><button class="go alt" id="bMenu" data-ic="pin">เลือกจุดเริ่ม</button></div><div class="res"><dl id="sum"></dl><ol id="top5" aria-label="คะแนนสูงสุด 5 อันดับ"></ol></div></div></div>
 </div>
+<div id="set" class="panel hide" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="sheet">
+  <div class="hd"><h2 id="setT">ตั้งค่า</h2><div class="tape"></div></div>
+  <div class="bd">
+    <div class="opt forTouch"><b id="sl1">ปุ่มเลี้ยว</b><div class="seg" data-set="steer" role="group" aria-labelledby="sl1"><button value="drag">ลากแป้น</button><button value="tap">แตะซ้าย ขวา</button></div></div>
+    <div class="opt"><b id="sl2">เสียง</b><div class="seg" data-set="vol" role="group" aria-labelledby="sl2"><button value="0">ปิด</button><button value="1">เบา</button><button value="2">ดัง</button></div></div>
+    <div class="opt"><b id="sl3">รถบนถนน</b><div class="seg" data-set="dens" role="group" aria-labelledby="sl3"><button value="0">น้อย</button><button value="1">ปกติ</button><button value="2">แน่น</button></div></div>
+    <div class="opt"><b id="sl4">อากาศ</b><div class="seg" data-set="wx" role="group" aria-labelledby="sl4"><button value="0">เปลี่ยนเอง</button><button value="1">แดดเย็น</button><button value="2">ฝนตก</button><button value="3">ฝุ่น PM2.5</button></div></div>
+    <p class="src hide" id="setNet">ในห้องออนไลน์ จำนวนรถกับอากาศใช้ค่าของเจ้าของห้อง ตั้งก่อนกดเริ่มแข่ง</p>
+    <button class="go" id="bSetOk" data-ic="back">เสร็จ</button></div>
+</div></div>
 <div id="load"><b>วินซิ่งกรุงเทพ</b><i></i>กำลังสร้างกรุงเทพ...</div>
-<script src="icons.js?v=f6c4feb5"></script>
+<script src="icons.js?v=071ec246"></script>
 <script src="lib/three.min.js?v=a13f10ad"></script>
 <script src="map.js?v=e3313769"></script>
 <script src="art/art.js?v=51dde50b"></script>
 <script src="art/sound.js?v=3ec7ebaf"></script>
 <script src="art/ambient.js?v=2e09ff8a"></script>
-<script src="art/lines.js?v=b5174681"></script>
-<script src="art/voice.js?v=41629592"></script>
+<script src="art/lines.js?v=dc40a57f"></script>
+<script src="art/voice.js?v=dc316cb7"></script>
 <script src="art/ads.js?v=b06b34b4"></script>
 <script src="art/tv.js?v=1518f074"></script>
 <script src="art/sat.js?v=35880e3b"></script>
 <script src="city.js?v=828e8891"></script>
 <script src="atlas.js?v=2c59d6d1"></script>
 <script src="textures.js?v=7f94599b"></script>
-<script src="models.js?v=0eb19e5b"></script>
-<script src="post.js?v=a2dab290"></script>
+<script src="models.js?v=82ed9b8c"></script>
+<script src="post.js?v=d4fda6bd"></script>
 <script src="lib/peerjs.min.js?v=63e15ecc"></script>
-<script src="online.js?v=55793a28"></script>
-<script src="game.js?v=b9587a45"></script>
+<script src="online.js?v=ba98990c"></script>
+<script src="game.js?v=5c4e1bcc"></script>
 </body>
 </html>
