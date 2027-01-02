@@ -36,14 +36,17 @@ void main(){
   const rays = mat(`uniform sampler2D tD;uniform vec3 sp;float ign(vec2 q){return fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))));}
 void main(){vec2 q=sp.xy-v;float a=0.,j=ign(gl_FragCoord.xy+7.);for(int i=0;i<18;i++){vec2 u=v+q*(float(i)+j)/18.*.9;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.&&texture2D(tD,u).x>.99999)a+=1.;}gl_FragColor=vec4(a/18.);}`, { tD: { value: main.depthTexture }, sp: { value: new T.Vector3() } });
   const fin = mat(`
-uniform sampler2D tC,tD,tA,tB,tH,tR;uniform vec2 px,hp,wx;uniform float road,time,ssr,mist,slope;uniform vec3 sd,sp;
+uniform sampler2D tC,tD,tA,tB,tH,tR;uniform vec2 px,hp,wx,hit;uniform float road,time,ssr,mist,slope;uniform vec3 sd,sp;
 uniform mat4 P,iP,W;
 vec3 vp(vec2 u){vec4 q=iP*vec4(vec3(u,texture2D(tD,u).x)*2.-1.,1.);return q.xyz/q.w;}
 float ign(vec2 q){return fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))));}
 float h2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){
-  vec3 col=texture2D(tC,v).rgb;vec3 p=vp(v);float dist=-p.z;
+  vec2 uv=v;float gl=0.; // หยดฝนบนหน้ากากหมวก: วิ่งเร็วยิ่งถี่ ยิ่งใหญ่ และถูกลมรูดออกด้านข้าง
+  if(hit.x>.01){float as=P[1][1]/P[0][0];for(int i=0;i<2;i++){float sc=i==0?7.:12.;vec2 g=vec2(v.x*as,v.y)*sc+float(i)*3.7,c=floor(g);float h=h2(c+float(i)*19.),tm=time*(.35+1.9*hit.y)*(.7+.6*h)+h*9.,n=floor(tm),l=fract(tm);
+    if(h2(c+n*7.3)<hit.x*(.10+.34*hit.y)){vec2 r=vec2(h2(c+n*3.1),h2(c+n*5.7+2.)),o=normalize(v-vec2(.5,.56)+1e-4);vec2 q=fract(g)-(.3+.4*r)-o*l*l*.28*hit.y;float al=dot(q,o),ac=dot(q,vec2(-o.y,o.x)),R=(.07+.11*h2(c+n))*(1.+.5*hit.y)*smoothstep(0.,.05,l)*(1.-l*.75);al/=1.+1.6*hit.y*l;float e=length(vec2(al,ac))/max(R,1e-3);if(e<1.){uv-=q/sc*vec2(1./as,1.)*1.5*(1.-e*e);gl+=smoothstep(.55,1.,e)*.10-.05+smoothstep(.35,0.,length(vec2(al,ac)/R-vec2(-.25,.35)))*.3;}}}}
+  vec2 v=clamp(uv,.001,.999);vec3 col=texture2D(tC,v).rgb;vec3 p=vp(v);float dist=-p.z;
   { // เพิ่มความคมจากพิกเซลรอบข้าง ไม่ให้ขอบสว่างเกิน
     vec3 a=texture2D(tC,v+vec2(px.x,0.)).rgb,b=texture2D(tC,v-vec2(px.x,0.)).rgb,c=texture2D(tC,v+vec2(0.,px.y)).rgb,d=texture2D(tC,v-vec2(0.,px.y)).rgb,lo=min(col,min(min(a,b),min(c,d))),hi=max(col,max(max(a,b),max(c,d)));col=clamp(col+(col-(a+b+c+d)*.25)*.4,lo*.96,hi*1.03);}
   if(dist<160.){
@@ -63,17 +66,17 @@ void main(){
 if(sp.z>.01){float a=texture2D(tR,v).r;col+=vec3(1.,.66,.36)*a*a*sp.z*.55*cl*smoothstep(1.15,.1,length((sp.xy-v)*vec2(P[1][1]/P[0][0],1.)));}
   }
   col+=texture2D(tA,v).rgb*.36+texture2D(tB,v).rgb*.62;
-  float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,1.1-.16*wx.x-.08*wx.y);col*=mix(vec3(1.),vec3(.76,.83,.95),wx.x)*mix(vec3(1.),vec3(1.03,.98,.88),wx.y);
+  col=max(col+gl*(.35+col),0.);float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,1.1-.16*wx.x-.08*wx.y);col*=mix(vec3(1.),vec3(.76,.83,.95),wx.x)*mix(vec3(1.),vec3(1.03,.98,.88),wx.y);
   col*=mix(vec3(.95,.97,1.07),vec3(1.06,1.0,.93),smoothstep(.08,.62,l));
   col=max(col-.004,0.)*1.17;col=col*(1.+col*.13)/(1.+col*.40);col=mix(col,.66+.34*(1.-exp(-(col-.66)/.34)),step(.66,col));vec3 cc=min(col,vec3(1.));col=mix(col,cc*cc*(3.-2.*cc),.10);
   vec2 q=v-.5;col*=1.-dot(q,q)*.34;col+=(ign(gl_FragCoord.xy+fract(time)*61.)-.5)*.016;
   gl_FragColor=vec4(col,1.);
-}`, { tC: { value: main.texture }, tD: { value: main.depthTexture }, tA: { value: b.texture }, tB: { value: d.texture }, tH: { value: half.texture }, tR: { value: ray.texture }, hp: { value: new V2() }, px: { value: new V2() }, ...M4, road, slope, time: clk, wx, ssr, mist: { value: 1.55 }, sd: { value: new T.Vector3(-.80, .17, .52).normalize() }, sp: { value: new T.Vector3() } }), sv = new T.Vector3(), fw = new T.Vector3();
+}`, { tC: { value: main.texture }, tD: { value: main.depthTexture }, tA: { value: b.texture }, tB: { value: d.texture }, tH: { value: half.texture }, tR: { value: ray.texture }, hp: { value: new V2() }, px: { value: new V2() }, ...M4, road, slope, time: clk, wx, hit: { value: new V2() }, ssr, mist: { value: 1.55 }, sd: { value: new T.Vector3(-.80, .17, .52).normalize() }, sp: { value: new T.Vector3() } }), sv = new T.Vector3(), fw = new T.Vector3();
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), fin), sc = new T.Scene(), oc = new T.Camera(); quad.frustumCulled = false; sc.add(quad);
   const run = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(sc, oc); };
   const soft = (src, x, y, n) => { for (let i = 0; i < n; i++) { blur.uniforms.t.value = i ? y.texture : src.texture; blur.uniforms.p.value.set((1 + i) / x.width, 0); run(blur, x); blur.uniforms.t.value = x.texture; blur.uniforms.p.value.set(0, (1 + i) / x.height); run(blur, y); } };
   return {
-    weather(r, u) { wx.value.set(r, u); fin.uniforms.mist.value = 1.55 + 1.0 * r + 2.1 * u; },
+    weather(r, u, hit = 0, sp = 0) { wx.value.set(r, u); fin.uniforms.hit.value.set(hit, sp); fin.uniforms.mist.value = 1.55 + 1.0 * r + 2.1 * u; },
     fin, main, size(w, h) { w = Math.max(8, w | 0); h = Math.max(8, h | 0); main.setSize(w, h); half.setSize(w >> 1, h >> 1); gi.uniforms.px.value.set(2 / w, 2 / h); fin.uniforms.px.value.set(1 / w, 1 / h); fin.uniforms.hp.value.set(1 / (w >> 1), 1 / (h >> 1)); for (const r of [a, b, ray]) r.setSize(w >> 2, h >> 2); for (const r of [c, d]) r.setSize(w >> 4 || 1, h >> 4 || 1); },
     render(scene, road, time) {
       const info = renderer.info; info.autoReset = false; info.reset(); renderer.setRenderTarget(main); renderer.render(scene, cam);
