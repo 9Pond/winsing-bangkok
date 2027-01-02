@@ -323,18 +323,17 @@ const laneX = (l, d) => { const n = M.lanes[idx(d)], h = hwAt(d); return -h + (M
 const legTime = k => Math.round((STOP[k + 1] - STOP[k]) / 8 + 20 + 5 * M.signals.filter(s => s * DS > STOP[k] && s * DS < STOP[k + 1]).length);
 function reset(mode, leg = 0) { S.coneAt = undefined; S.ambT = -99; S.gut = S.gutUse = S.gutSay = 0; for (const c of caps) { c.t = 0; if (c.b) c.b.className = ''; }
   for (const e of [...ents, ...opp, ...gates]) scene.remove(e.g); ents = []; opp = []; gates = [];
-  const d = STOP[leg] + 6; Object.assign(S, { mode, leg, d, x: laneX(1, d), v: mode === 'menu' ? 6 : 3, vx: 0, t: legTime(leg), cash: 0, trips: 0, d0: d, hp: 3, boost: false, combo: 0, comboT: 0, safe: 2.5, shake: 0, clock: 0, itemAt: d + 150, ambAt: d + 420, eventAt: d + (mode === 'menu' ? 9e9 : 210), last: '', won: 0, adN: 0, score: 0, anger: 0, mad: 0, st: { near: 0, max: 0, box: 0, crash: 0 }, lift: 0, wet: 0, horn: 5, heat: 0, copAt: 12, held: 0, top: d, rev: 0, revT: 0, wrong: 0, up: 0, onI: 0, iz: 0, bush: -1, wp: 0, wz: 0, cz: 0, nx: 0, tz: 0, trn: 0, bel: 3 }); if (cop) { scene.remove(cop.g); cop = null; } yell = null;
-  for (let l = 0; l < 4; l++) for (let q = d + 26 + l * 5; q < d + SEE - 10;) { spawn(l, q); q += nextGap(q); } for (let k = 0; k < 12; k++) spawnBike(d + 30 + k * 18);
-  for (const p of OPL) p.cars = [[], [], []]; traffic2(0); gate();
+  const d = STOP[leg] + 6; Object.assign(S, { mode, leg, d, x: laneX(1, d), v: mode === 'menu' ? 6 : 3, vx: 0, t: legTime(leg), cash: 0, trips: 0, d0: d, hp: 3, boost: false, combo: 0, comboT: 0, safe: 2.5, shake: 0, clock: 0, itemAt: d + 150, ambAt: d + 420, eventAt: d + (mode === 'menu' ? 9e9 : 210), last: '', won: 0, adN: 0, score: 0, anger: 0, mad: 0, st: { near: 0, max: 0, box: 0, crash: 0 }, lift: 0, wet: 0, horn: 5, heat: 0, copAt: 12, held: 0, top: d, rev: 0, revT: 0, wrong: 0, up: 0, onI: 0, iz: 0, bush: -1, wp: 0, wz: 0, cz: 0, nx: 0, tz: 0, trn: 0, bel: 3 }); if (cop) { scene.remove(cop.g); cop = null; } yell = null; ambu = null; for (const p of OPL) p.cars = [[], [], []]; ROAD.start(mode);
+  if (!ROAD.on || !ROAD.me) { for (let l = 0; l < 4; l++) for (let q = d + 26 + l * 5; q < d + SEE - 10;) { spawn(l, q); q += nextGap(q) * (ROAD.on ? 1.3 : 1); } for (let k = 0; k < 12; k++) spawnBike(d + 30 + k * 18); traffic2(0); } gate();
 }
 const nextGap = d => lerp(21, 6.6, jam(d)) * rnd(.8, 1.25) + 1;
-function add(e) { Object.assign(e, { rel: e.d - S.d }); ents.push(e); scene.add(e.g); return e; }
+function add(e) { Object.assign(e, { rel: e.d - S.d }); if (e.kind === 'car') ROAD.tag(e); ents.push(e); scene.add(e.g); return e; }
 function spawn(l, d, type) {
-  if (d > END - 10 || l >= M.lanes[idx(d)] || ents.filter(e => e.kind === 'car').length >= MAXCARS) return; const c = type || pick(CARS); if (ents.some(f => f.kind === 'car' && Math.abs(f.d - d - c.l / 2) < (f.l + c.l) / 2 + .8 && Math.abs(f.x - laneX(l, d)) < (f.w + c.w) / 2 + .3)) return; const lim = (2 * hwAt(d) / M.lanes[idx(d)]);
+  if (d > END - 10 || l >= M.lanes[idx(d)] || ROAD.full()) return; const c = type || pick(CARS); if (ents.some(f => f.kind === 'car' && Math.abs(f.d - d - c.l / 2) < (f.l + c.l) / 2 + .8 && Math.abs(f.x - laneX(l, d)) < (f.w + c.w) / 2 + .3)) return; const lim = (2 * hwAt(d) / M.lanes[idx(d)]);
   // นิสัยคนขับ: ใจลอย เบี่ยงซ้ายขวา จี้ท้าย เบรกพร่ำเพรื่อ คร่อมเลน
-  return add({ kind: 'car', police: c.name === 'ambulance', g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d: d + c.l / 2, lane: l, x: laneX(l, d), v: 4, want: rnd(8, 15) * (c.w > 2 ? .8 : 1), react: rnd(.25, 1.7), gapW: rnd(1.3, 4.4), bias: Math.random() < .08 ? rnd(.7, 1.1) * pick([-1, 1]) : rnd(-.3, .3) * (lim > 2.9 ? 1 : .5), wa: rnd(.05, .24), wf: rnd(.25, .8), ph: rnd(0, 6), turn: rnd(3, 16), tap: rnd(2, 12), wait: 0, stuck: 0, lx: 0 });
+  return add({ kind: 'car', ty: ROAD.type(c), police: c.name === 'ambulance', g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d: d + c.l / 2, lane: l, x: laneX(l, d), v: 4, want: rnd(8, 15) * (c.w > 2 ? .8 : 1), react: rnd(.25, 1.7), gapW: rnd(1.3, 4.4), bias: Math.random() < .08 ? rnd(.7, 1.1) * pick([-1, 1]) : rnd(-.3, .3) * (lim > 2.9 ? 1 : .5), wa: rnd(.05, .24), wf: rnd(.25, .8), ph: rnd(0, 6), turn: rnd(3, 16), tap: rnd(2, 12), wait: 0, stuck: 0, lx: 0 });
 }
-function spawnBike(d) { if (d > END - 10 || d < 3) return; const c = pick(BIKES), n = M.lanes[idx(d)]; return add({ kind: 'car', bike: true, g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d, lane: 0, slot: Math.random() * n | 0, x: 0, v: 6, want: rnd(7, 12), react: .2, gapW: 1.2, bias: rnd(-.2, .2), wa: .22, wf: rnd(.5, 1.2), ph: rnd(0, 6), turn: rnd(3, 9), tap: 99, wait: 0, stuck: 0, lx: 0, fresh: true }); }
+function spawnBike(d) { if (d > END - 10 || d < 3) return; const c = pick(BIKES), n = M.lanes[idx(d)]; return add({ kind: 'car', ty: ROAD.type(c), bike: true, g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d, lane: 0, slot: Math.random() * n | 0, x: 0, v: 6, want: rnd(7, 12), react: .2, gapW: 1.2, bias: rnd(-.2, .2), wa: .22, wf: rnd(.5, 1.2), ph: rnd(0, 6), turn: rnd(3, 9), tap: 99, wait: 0, stuck: 0, lx: 0, fresh: true }); }
 const OPL = (M.opl || []).map(a => { const n = a.length / 4, p = { n, a, s: [0], cars: [[], [], []] }; for (let i = 1; i < n; i++) p.s.push(p.s[i - 1] + Math.hypot(a[i * 4] - a[i * 4 - 4], a[i * 4 + 1] - a[i * 4 - 3])); p.len = p.s[n - 1]; let w = 9; for (let i = 0; i < n; i++) w = Math.min(w, a[i * 4 + 3]); p.w = w; p.lanes = w > 4.6 ? 3 : 2; return p; });
 { const i = TWIN.indexOf(1, TWIN.indexOf(1) + 15); if (i > 0) { const q = at(i * DS, M.opp[i], {}); for (const p of OPL) for (let k = 0; k < p.n; k++) if (Math.hypot(p.a[k * 4] - q.x, p.a[k * 4 + 1] - q.z) < 6) p.av = true; } }
 const avenue = (p, w) => p.av ? clamp((w - 3.6) / 1.1, 0, 1) : 0; // ราชดำเนิน: มีเกาะสองแถว รถสวนรวมเป็นแถวเดียวบนถนนกลาง
@@ -348,20 +347,20 @@ function oppStep(e, ds, dt) { // เดินหน้าเท่าที่�
   if (opp.some(t) || ents.some(f => f.kind === 'car' && t(f))) { e.v = 0; e.B = A; } else { e.s += ds; e.B = T; }
 }
 function traffic2(dt) { // รถสวน: วิ่งบนเส้นของตัวเองตั้งแต่ต้นจนสุดถนน เกิดและหายเฉพาะที่ไกลเกินมองเห็น
-  const me = at(S.d, 0, {}), t = {}, far = 285, cap = touch ? 24 : 64;
+  const me = at(S.d, 0, {}), t = {}, far = 285, cap = ROAD.on ? 34 : touch ? 24 : 64;
   let many = 0; for (const p of OPL) { let lo = -1, hi = -1, nr = 1e9, ns = 0; for (let i = 0; i < p.n; i += 4) if (Math.hypot(p.a[i * 4] - me.x, p.a[i * 4 + 1] - me.z) < far) { if (lo < 0) lo = p.s[i]; hi = p.s[i]; const q = Math.hypot(p.a[i * 4] - me.x, p.a[i * 4 + 1] - me.z); if (q < nr) { nr = q; ns = hi; } } p.lo = lo; p.hi = nr < 90 && !p.av ? Math.min(hi, ns + 130) : hi; if (lo >= 0) many++; }
   for (const p of OPL) { // แบ่งโควตาต่อสาย สายไกลจะได้ไม่แย่งรถจากสายที่เราวิ่งอยู่
     const { lo, hi } = p, most = p.av ? cap * .42 : (many > 1 ? cap * .62 : cap) / p.lanes, far1 = p.av ? 1.9 : 1;
-    for (let l = 0; l < p.lanes; l++) { const L = p.cars[l];
+    for (let l = 0; l < p.lanes; l++) { const L = p.cars[l]; if (ROAD.on) L.sort((a, b) => b.s - a.s);
       if (lo >= 0) { // เติมเต็มสายเฉพาะตอนเริ่มเกมหรือเพิ่งเข้าระยะ นอกนั้นเกิดที่ต้นทางไกล ๆ
         if (!L.length) { for (let s = hi; s > lo && L.length < most; s -= rnd(10, 22) * far1) newOpp(p, l, s, dt === 0, me); } else for (let g = 0; g < 3 && L.length < most && L[L.length - 1].s - L[L.length - 1].l / 2 - lo > (L.gap || 9); g++) { const q = L[L.length - 1], b = q.s - q.l / 2 - (L.gap || 9); if (!newOpp(p, l, b, dt === 0, me)) { newOpp(p, l, lo + 1, dt === 0, me); break; } L.gap = rnd(6, 17); } }
-      for (let i = 0; i < L.length; i++) { const e = L[i]; let f = L[i - 1]; if (p.av && avenue(p, oppAt(p, Math.min(e.s + 35, p.len), t).w) + avenue(p, oppAt(p, Math.min(e.s, p.len), t).w) > 0) for (const o of p.cars[1 - l]) if ((o.s > e.s || o.s === e.s && l) && (!f || o.s < f.s)) f = o; let v = Math.min(e.want, yieldOpp(e, dt)); if (f) v = Math.min(v, Math.max(0, f.v + (f.s - e.s - (f.l + e.l) / 2 - 2.8) * .7)); if (e.me !== null && e.me !== undefined) v = Math.min(v, Math.max(0, (e.me - 2.2 - Math.max(0, S.v) * .35) * .8)); if (e.pos && e.v + v > 0) { let stop = 0; for (const o of opp) if (o.p !== p && o.pos && !o.dead && Math.hypot(o.pos[0] - e.pos[0], o.pos[1] - e.pos[1]) < (o.l + e.l) / 2 + 3) { const th = (o.w + e.w) / 2 + .5, n0 = segGap(e, o, 0); if (n0 < th + 2 && segGap(e, o, 1.6) < Math.min(th, n0)) stop = 1; } if (stop && (e.held = (e.held || 0) + dt) < 7) { v = 0; e.v = Math.max(0, e.v - 14 * dt); } else if (!stop) e.held = 0; } // สองสายมาเจอกัน ให้ทางกัน
-        e.v += clamp(v - e.v, (e.me != null ? -15 : -8) * dt, 2 * dt); e.v = Math.max(0, e.v); oppStep(e, e.v * dt, dt); oppAt(p, Math.min(e.s, p.len), t); const q = Math.hypot(t.x - me.x, t.z - me.z); e.dist = q; if (e.s >= p.len - 1 || q > far + 45) { e.dead = true; e.why = e.s >= p.len - 1 ? 'end' : 'far'; } }
+      for (let i = 0; i < L.length; i++) { const e = L[i]; if (e.rem != null) { ROAD.driveOpp(e, dt, me); continue; } let f = L[i - 1]; if (p.av && avenue(p, oppAt(p, Math.min(e.s + 35, p.len), t).w) + avenue(p, oppAt(p, Math.min(e.s, p.len), t).w) > 0) for (const o of p.cars[1 - l]) if ((o.s > e.s || o.s === e.s && l) && (!f || o.s < f.s)) f = o; let v = Math.min(e.want, yieldOpp(e, dt)); if (f) v = Math.min(v, Math.max(0, f.v + (f.s - e.s - (f.l + e.l) / 2 - 2.8) * .7)); if (e.me !== null && e.me !== undefined) v = Math.min(v, Math.max(0, (e.me - 2.2 - Math.max(0, S.v) * .35) * .8)); if (e.pos && e.v + v > 0) { let stop = 0; for (const o of opp) if (o.p !== p && o.pos && !o.dead && Math.hypot(o.pos[0] - e.pos[0], o.pos[1] - e.pos[1]) < (o.l + e.l) / 2 + 3) { const th = (o.w + e.w) / 2 + .5, n0 = segGap(e, o, 0); if (n0 < th + 2 && segGap(e, o, 1.6) < Math.min(th, n0)) stop = 1; } if (stop && (e.held = (e.held || 0) + dt) < 7) { v = 0; e.v = Math.max(0, e.v - 14 * dt); } else if (!stop) e.held = 0; } // สองสายมาเจอกัน ให้ทางกัน
+        e.v += clamp(v - e.v, (e.me != null ? -15 : -8) * dt, 2 * dt); e.v = Math.max(0, e.v); oppStep(e, e.v * dt, dt); oppAt(p, Math.min(e.s, p.len), t); const q = Math.hypot(t.x - me.x, t.z - me.z); e.dist = q; if (e.s >= p.len - 1 || q > far + 45) { if (e.s < p.len - 1) ROAD.leaveOpp(e, t.x, t.z); e.dead = true; e.why = e.s >= p.len - 1 ? 'end' : 'far'; } }
       for (const e of L) if (e.dead) { scene.remove(e.g); if (window.bkk) bkk.lost?.(e); } p.cars[l] = L.filter(e => !e.dead); p.cars[l].gap = L.gap; }
   }
   opp = OPL.flatMap(p => p.cars.flat());
 }
-function newOpp(p, l, s, fill, me) { const o = oppAt(p, s, {}); if (s < 0 || s > p.len - 2) return; const dx = o.x - me.x, dz = o.z - me.z; if (!fill && Math.hypot(dx, dz) < 245 && -Math.sin(me.h) * dx - Math.cos(me.h) * dz > -12) return; /* ห้ามโผล่ในสายตา */ const c = pick(CARS.filter(c => c.w > 1 && c !== TYPE.tuk)), e = { g: c.g.clone(), p, lane: l, s, v: 0, want: rnd(4, 7.5), h: c.h, w: c.w, l: c.l, tail: c.tail }; e.v = e.want * .8; const L = p.cars[l], f = L[L.length - 1]; if (f && f.s - f.l / 2 < s + c.l / 2 + 1) { e.s = f.s - f.l / 2 - c.l / 2 - 1.5; if (e.s < 0) return; } if (p.av && avenue(p, oppAt(p, e.s, {}).w) > 0 && p.cars[1 - l].some(o => Math.abs(o.s - e.s) < (o.l + e.l) / 2 + 2)) return; e.B = oppBody(e, e.s); if (opp.some(o => !o.dead && o.B && pen(e.B, o.B, .6) > 0) || ents.some(o => o.kind === 'car' && o.B && pen(e.B, o.B, .6) > 0)) return; L.push(e); opp.push(e); scene.add(e.g); return e; }
+function newOpp(p, l, s, fill, me) { const o = oppAt(p, s, {}); if (s < 0 || s > p.len - 2) return; const dx = o.x - me.x, dz = o.z - me.z; if (!fill && Math.hypot(dx, dz) < 245 && -Math.sin(me.h) * dx - Math.cos(me.h) * dz > -12) return; /* ห้ามโผล่ในสายตา */ if (!fill && !ROAD.oppOk(o)) return; const c = pick(CARS.filter(c => c.w > 1 && c !== TYPE.tuk)), e = { ty: ROAD.type(c), g: c.g.clone(), p, lane: l, s, v: 0, want: rnd(4, 7.5), h: c.h, w: c.w, l: c.l, tail: c.tail }; e.v = e.want * .8; const L = p.cars[l], f = L[L.length - 1]; if (f && f.s - f.l / 2 < s + c.l / 2 + 1) { e.s = f.s - f.l / 2 - c.l / 2 - 1.5; if (e.s < 0) return; } if (p.av && avenue(p, oppAt(p, e.s, {}).w) > 0 && p.cars[1 - l].some(o => Math.abs(o.s - e.s) < (o.l + e.l) / 2 + 2)) return; e.B = oppBody(e, e.s); if (opp.some(o => !o.dead && o.B && pen(e.B, o.B, .6) > 0) || ents.some(o => o.kind === 'car' && o.B && pen(e.B, o.B, .6) > 0)) return; ROAD.tag(e); L.push(e); opp.push(e); scene.add(e.g); return e; }
 // ---------- คนและมอเตอร์ไซค์บนฟุตบาท ทุกคนเคลื่อนที่ ----------
 const crowd = []; let CR = null, birds = null; const wind = { value: 0 };
 const sideX = (s, d) => { const i = idx(d); return s < 0 || !M.opp[i] ? M.hw[i] + .3 : M.opp[i] + M.oh[i] + .3; };
@@ -425,10 +424,11 @@ const EV = {
   bikers(d) { const a = spawnBike(d), b = spawnBike(d); if (!a || !b) return; a.pair = b; a.want = b.want = 5; a.slot = b.slot = 1; a.bias = -.5; b.bias = .5; a.say = [1, 2, 3].map(() => line('bikers', 'harry')); b.say = [1, 2, 3].map(() => line('bikers', 'liam')); b.sayOff = 1; }
 };
 let evBag = [];
-function edgeCones(d) { // กรวยซ่อมฝาท่อชิดขอบ ส่วนใหญ่ฝั่งเกาะกลาง
-  const i = idx(d), sd = Math.random() < .72 ? 1 : -1; if (M.y[i] > .3 || sd > 0 && openTo(i) || M.signals.some(s => Math.abs(s - i) < 12) || TURNS.some(t => i > t.a - 10 && i < t.b + 10)) return; for (let k = 0; k < 4; k++) add({ kind: 'cone', edge: 1, g: ITEMS.cone.g.clone(), w: .4, l: .4, d: d + k * 2.4, x: sd * (hwAt(d + k * 2.4) - (k && k < 3 ? .72 : .4)), v: 0 }); return true;
+function edgeCones(d, dry) { // กรวยซ่อมฝาท่อชิดขอบ ส่วนใหญ่ฝั่งเกาะกลาง
+  const i = idx(d), sd = Math.random() < .72 ? 1 : -1; if (M.y[i] > .3 || sd > 0 && openTo(i) || M.signals.some(s => Math.abs(s - i) < 12) || TURNS.some(t => i > t.a - 10 && i < t.b + 10)) return; if (dry) return true; for (let k = 0; k < 4; k++) add({ kind: 'cone', edge: 1, g: ITEMS.cone.g.clone(), w: .4, l: .4, d: d + k * 2.4, x: sd * (hwAt(d + k * 2.4) - (k && k < 3 ? .72 : .4)), v: 0 }); return true;
 }
-function event(d) { const i = idx(d); if (M.y[i] > .3 || M.signals.some(s => Math.abs(s - i) < 16) || TURNS.some(t => i > t.a - 14 && i < t.b + 14)) return false; if (!evBag.length) evBag = Object.keys(EV).sort(() => Math.random() - .5); const k = evBag.pop(); if (k !== 'couple' && k !== 'staggerer' && k !== 'drunk' && k !== 'bikers') for (const e of ents) if (e.kind === 'car' && Math.abs(e.d - d - 6) < 26 && e.d - S.d > 120) { e.dead = true; scene.remove(e.g); } EV[k](d); S.events = (S.events || []).concat(k); return true; }
+const evOk = d => { const i = idx(d); return !(M.y[i] > .3 || M.signals.some(s => Math.abs(s - i) < 16) || TURNS.some(t => i > t.a - 14 && i < t.b + 14)); };
+function event(d) { if (!evOk(d)) return false; if (!evBag.length) evBag = Object.keys(EV).sort(() => Math.random() - .5); const k = evBag.pop(); if (k !== 'couple' && k !== 'staggerer' && k !== 'drunk' && k !== 'bikers') for (const e of ents) if (e.kind === 'car' && Math.abs(e.d - d - 6) < 26 && e.d - S.d > 120) { e.dead = true; scene.remove(e.g); } EV[k](d); S.events = (S.events || []).concat(k); return true; }
 
 const POOL = {}; for (const k in window.LINES || {}) POOL[k] = LINES[k].flatMap(([who, , ...t]) => t.map(x => [Array.isArray(x) ? x[0] : x, who]));
 let said = {}; try { said = JSON.parse(localStorage.bkkSaid || '{}'); } catch { }
@@ -438,7 +438,7 @@ function line(k, who) { // หยิบบทที่ยังไม่เค�
 }
 const talk = (k, n = 5) => { const w = [...new Set(POOL[k].map(x => x[1]))], o = []; for (let i = 0; i < n; i++) { const t = line(k, w[i % w.length]); if (!o.includes(t)) o.push(t); } return o; }; // คนสองคนผลัดกันพูด
 let toastT = 0, sayT = 0;
-function toast(t, col = '#fff', s = 1.2) { $('toast').textContent = t; $('toast').style.color = col; $('toast').className = 'on'; toastT = s; }
+function toast(t, col = '#fff', s = 1.2) { $('toast').textContent = t; $('toast').style.color = col; $('toast').className = /^(\d|ไป!)$/.test(t) ? 'on big' : 'on'; toastT = s; }
 const caps = [0, 1].map(() => ({ t: 0, who: '', b: null }));
 function cap(who, t, s = 2.2, col = '#ffd23c') { // ซับคำพูด 2 บรรทัดบนฟ้า ไม่บังถนน คนเดิมพูดใหม่ใช้บรรทัดเดิม
   const c = caps.find(c => c.t > 0 && c.who === who) || caps.find(c => c.t <= 0) || (caps[0].t < caps[1].t ? caps[0] : caps[1]); c.b ||= $('say').children[caps.indexOf(c)]; c.who = who; c.t = s; c.b.firstChild.textContent = who; c.b.firstChild.style.color = col; c.b.lastChild.textContent = t; c.b.className = 'on';
@@ -466,7 +466,7 @@ function end(why) {
 }
 function makeWay() { // ติดนาน รถสองข้างเบี่ยงออกให้มอเตอร์ไซค์มุด เหมือนถนนจริง
   const near = ents.filter(e => e.kind === 'car' && !e.stop && !e.bike && e.d - e.l / 2 < S.d + 16 && e.d + e.l / 2 > S.d - 1), H = hwAt(S.d), n = M.lanes[idx(S.d)]; let gx = 0, bd = 9; for (let l = 1; l < n; l++) { const x = -H + l * 2 * H / n; if (Math.abs(x - S.x) < bd) { bd = Math.abs(x - S.x); gx = x; } }
-  for (const e of near) { const side = e.x > gx ? 1 : -1, need = gx + side * (e.w / 2 + .5); if (Math.abs(e.x - gx) < e.w / 2 + .5) { e.bias = clamp(need - laneX(e.lane, e.d), -1, 1); e.squeeze = 2.5; } }
+  for (const e of near) { ROAD.claim(e); const side = e.x > gx ? 1 : -1, need = gx + side * (e.w / 2 + .5); if (Math.abs(e.x - gx) < e.w / 2 + .5) { e.bias = clamp(need - laneX(e.lane, e.d), -1, 1); e.squeeze = 2.5; } }
 }
 let yell = null, madN = 0;
 function shout() { // บีบแตรรัว ๆ มีคนทนไม่ไหว
@@ -477,7 +477,7 @@ function heckle() { // มีคนเห็นเราเนียนตาม
   S.st.tail = (S.st.tail || 0) + 1; const src = () => crowd.filter(c => c.pos && c.d - S.d > 4 && c.d - S.d < 40)[Math.random() * 4 | 0] || ents.find(e => e.kind === 'car' && e.d > S.d + 3 && e.d - S.d < 30) || null, go = pool => { if (S.mode !== 'play') return; const t = line(pool), a = src(), D = snd.voice(t, 1.25, a ? clamp((a.x - S.x) / 7 || 0, -.7, .7) : -.5, true); yell = { t: Math.max(2.4, D + .5), src: a, say: [t], who: 'คนแซว', h: 1.7, g: { position: new THREE.Vector3() }, rel: 9 }; return Math.max(1.6, D); };
   const d = go('ambtail') || 2; setTimeout(() => go('ambtail2'), d * 1000 + 350); setTimeout(() => { if (S.mode === 'play') { sayT = 0; say(line('shame')); } }, d * 1000 + 4200);
 }
-function honk() { makeWay(); S.hk = ((S.hk || 0) + 1 + (Math.random() * 2 | 0)) % 3; snd.clip('horn', S.hk, .8, rnd(.98, 1.03)); for (const c of crowd) if (c.d > S.d - 3 && c.d < S.d + 22 && Math.random() < .6) c.hop = .45; if ((S.anger += 1) > 4.2 && S.clock > S.mad) shout(); for (const e of ents) if (e.kind === 'car' && !e.stop && e.d > S.d && e.d - S.d < 24 && Math.abs(e.x - S.x) < 1.9) { if (Math.random() < .5) changeLane(e, 4); else { e.bias = clamp(e.bias + (e.x > S.x ? .5 : -.5), -.7, .7); e.wait = e.react; } } }
+function honk() { makeWay(); S.hk = ((S.hk || 0) + 1 + (Math.random() * 2 | 0)) % 3; snd.clip('horn', S.hk, .8, rnd(.98, 1.03)); for (const c of crowd) if (c.d > S.d - 3 && c.d < S.d + 22 && Math.random() < .6) c.hop = .45; if ((S.anger += 1) > 4.2 && S.clock > S.mad) shout(); for (const e of ents) if (e.kind === 'car' && !e.stop && e.d > S.d && e.d - S.d < 24 && Math.abs(e.x - S.x) < 1.9) { ROAD.claim(e); if (Math.random() < .5) changeLane(e, 4); else { e.bias = clamp(e.bias + (e.x > S.x ? .5 : -.5), -.7, .7); e.wait = e.react; } } }
 function changeLane(e, room = 5) { const n = M.lanes[idx(e.d)], o = [e.lane - 1, e.lane + 1].filter(l => l >= 0 && l < n && !ents.some(f => f !== e && f.kind === 'car' && !f.bike && Math.abs(laneX(l, e.d) - f.x) < 2 && Math.abs(f.d - e.d) < (f.l + e.l) / 2 + room) && !(Math.abs(laneX(l, e.d) - S.x) < 2.2 && Math.abs(e.d - S.d) < 11)); if (o.length) { const l = pick(o); e.pl = e.lane; e.bd = Math.sign(l - e.lane); e.lane = l; e.blink = Math.random() < .88 ? 3.6 : 0; e.pw = room > 2 && e.blink ? .9 : 0; return true; } } // บางคันไม่เปิดไฟเลี้ยว
 const lightOf = s => { const c = (S.clock + s * 7) % 34; return c < 14 ? { c: 'r', left: 14 - c } : c < 31 ? { c: 'g', left: 31 - c } : { c: 'y', left: 34 - c }; }, red = s => lightOf(s).c === 'r';
 const LINE = 6.9, BOX = 6.2; // เส้นหยุดจริงอยู่ก่อนทางม้าลาย ช่องมอเตอร์ไซค์ยาว BOX เมตร รถยนต์หยุดหลังช่อง
@@ -498,7 +498,7 @@ function face(dt) { // เรากับรถสวน: ชน เฉียด
   const over = S.x - hwAt(S.d), me = at(S.d, S.x, {}), side1 = at(S.d, S.x + 1, {}), sx = side1.x - me.x, sz = side1.z - me.z, was = S.wrong; S.wrong = M.opp[idx(S.d)] && S.x > M.opp[idx(S.d)] - M.oh[idx(S.d)] - .1 ? (S.wrong || 0) + dt : 0;
   if (S.wrong && !was && S.clock > (S.wz || 0)) { S.wz = S.clock + 14; toast('เข้าเลนสวน!', '#ff7a66', 1.3); sayT = 0; say(line('wrong')); } if (S.wrong && (S.wp = (S.wp || 0) + dt) > 3) { S.wp = 0; pts(-50, 'ขับย้อนเลน'); }
   for (const e of opp) { e.me = null; if (!e.pos || e.dist > 90) continue; const [x, z, tx, tz] = e.pos, a = (me.x - x) * tx + (me.z - z) * tz, b = (me.x - x) * -tz + (me.z - z) * tx, gap = Math.abs(b) - (e.w + .5) / 2, near = (e.l + 1.7) / 2; e.rel = a; e.rx = S.x + (x - me.x) * sx + (z - me.z) * sz; e.rd = S.d + (x - me.x) * sz - (z - me.z) * sx; e.dir = tx * sz - tz * sx > 0 ? 1 : -1; e.flash = Math.max(0, (e.flash || 0) - dt); if (over < -1) { e.al = a; continue; }
-    if (a > 0 && gap < .55) { e.me = a - near; if (S.wrong && a - near < 15 && a - near > -1) { if (e.v < 5) curse(e); else if (!e.beep) { e.beep = 1; e.flash = 1; snd.clip('honk', Math.random() * 2 | 0, .7, rnd(.85, 1.05), .3); } } } else if (a > 30) e.beep = 0;
+    if (a > 0 && gap < .55) { e.me = a - near; if (e.rem != null && e.me < 25) ROAD.claim(e); if (S.wrong && a - near < 15 && a - near > -1) { if (e.v < 5) curse(e); else if (!e.beep) { e.beep = 1; e.flash = 1; snd.clip('honk', Math.random() * 2 | 0, .7, rnd(.85, 1.05), .3); } } } else if (a > 30) e.beep = 0;
     if (gap < 0 && Math.abs(a) < near) { const sp = Math.abs(S.v - e.dir * e.v), ghostly = { x: S.x + Math.sign(e.rx - S.x) * .5, v: 0 }, side = Math.abs(e.al ?? 99) < near - .3; if (S.safe <= 0 && (sp > 1 || side)) { if (!side && sp > 9) { hit(ghostly); curse(e); } else scrape(ghostly, side); } if (!side && a > 0) { S.v = Math.min(S.v, S.safe > 1 ? 1 : -.8); e.v = 0; } }
     else if ((e.al || 0) > 0 && a <= 0 && gap > 0 && gap < 1 && S.wrong && S.v > 6) { S.combo++; S.comboT = 3.4; S.st.near++; S.st.max = Math.max(S.st.max, S.combo); pts(100 * mult(), 'เฉียดรถสวน'); S.cash += 10; snd.tone(760, .1, 'triangle', .22); } e.al = a; }
 }
@@ -517,7 +517,7 @@ function chase(dt) {
   let here = 30, lead = 0; for (const f of cars) { const g = f.d - c.d - (f.l + c.l) / 2; if (g > -1 && g < here && Math.abs(f.x - c.x) < (f.w + c.w) / 2 + .12) { here = g; lead = f.v; } }
   let want = S.held > 0 ? 0 : Math.min(37, Math.max(0, S.v + clamp((gap + 2.4) * .8, -7, 11))); want = Math.min(want, Math.max(0, lead) + Math.max(0, here - .7) * 1.5); c.v += clamp(want - c.v, -26 * dt, 13 * dt); c.v = Math.max(0, c.v);
   const nx = clamp(c.x + clamp(best[0] - c.x, -5.5 * dt, 5.5 * dt), -H, R), nd = c.d + c.v * dt; if (!hitx(nx, nd)) { c.lx = (nx - c.x) / dt; c.x = nx; c.d = nd; } else if (!hitx(clamp(c.x, -H, R), nd)) { c.x = clamp(c.x, -H, R); c.d = nd; c.lx = 0; } else { const f = hitx(c.x, nd); c.v = Math.min(c.v, Math.max(0, f?.v || 0)); if (hitx(c.x, c.d) && gap > 25) c.d -= 3 * dt; c.lx = 0; }
-  for (const e of cars) if (!e.stop && e.d > c.d && e.d - c.d < 16 && Math.abs(e.x - c.x) < 1.7) { e.bias = clamp((e.bias || 0) + (e.x > c.x ? 1 : -1) * dt, -.8, .8); e.squeeze = 1; } // ได้ยินไซเรนแล้วหลบ
+  for (const e of cars) if (!e.stop && e.d > c.d && e.d - c.d < 16 && Math.abs(e.x - c.x) < 1.7) { ROAD.claim(e); e.bias = clamp((e.bias || 0) + (e.x > c.x ? 1 : -1) * dt, -.8, .8); e.squeeze = 1; } // ได้ยินไซเรนแล้วหลบ
   c.rel = -gap; if (S.held > 0 || c.leave) return; if (Math.abs(gap) < 6) c.bust += dt / (S.v < 8 ? 1.3 : 9); else c.bust = Math.max(0, c.bust - dt * .3); c.far = gap > 72 ? c.far + dt : 0; if (c.bust >= 1) return copEnd('bust'); if (c.far > 1.5 || c.t > 32) return copEnd('free');
   if ((c.say -= dt) < 0 && !snd.talking()) { c.say = rnd(3.2, 5.5); if (gap < 60) { const t = line('cop'); snd.voice(t, clamp(1.3 - gap / 70, .35, 1.2), 0); yell = { t: 2.4, src: null, cop: c, say: [t], mad: false, h: 1.8, g: { position: new THREE.Vector3() }, rel: 5 };  } }
 }
@@ -526,7 +526,7 @@ let ambu = null;
 const ambX = d => M.lanes[idx(d)] === 3 ? hwAt(d) * .19 : 0; // แนวช่องที่เปิดให้
 const ambNear = e => ambu && !ambu.dead && e !== ambu && e.d > ambu.d - 12 && e.d - ambu.d < 46 + (e.ph || 0) * 5; // คนขับได้ยินเร็วช้าไม่เท่ากัน
 function ambStart() {
-  const c = TYPE.ambulance; if (!c) return; const d = Math.max(6, S.d - 85); ambu = add({ kind: 'car', amb: 1, police: true, g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d, lane: 1, x: ambX(d), v: Math.max(12, S.v), want: 20, react: 0, gapW: .8, bias: 0, wa: 0, wf: 0, ph: 0, turn: 99, tap: 99, wait: 0, stuck: 0, lx: 0, t: 0, block: 0, hey: 0, sp: 0 });
+  const c = TYPE.ambulance; if (!c) return; let d = Math.max(6, Math.min(S.d, ...ROAD.near.filter(m => Math.abs(m.d - S.d) < 300).map(m => m.d)) - 85); for (let k = 0; k < 9 && ROAD.on && d > 12 && ents.some(e => e.kind === 'car' && Math.abs(e.d - d) < (e.l + c.l) / 2 + 1 && Math.abs(e.x - ambX(d)) < (e.w + c.w) / 2 + .2); k++) d -= 4; ambu = add({ kind: 'car', ty: ROAD.type(c), amb: 1, police: true, g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d, lane: 1, x: ambX(d), v: Math.max(12, S.v), want: 20, react: 0, gapW: .8, bias: 0, wa: 0, wf: 0, ph: 0, turn: 99, tap: 99, wait: 0, stuck: 0, lx: 0, t: 0, block: 0, hey: 0, sp: 0 });
   toast('รถพยาบาลมา! เปิดทาง', '#ff9a8c', 2.2); sayT = 0; say(line('ambu'));
 }
 function ambPull(e, kb) { // รถหลีกไปยืนตรงไหน: เลนริมชิดฟุตบาท เลนในเบียดไปหาเลนริม
@@ -537,21 +537,23 @@ function ambDrive(cars, i, e, dt, play) {
   const W = f => f === S ? .75 : f.w, gap = f => f.d - e.d - (e.l + (f === S ? 2 : f.l)) / 2 - (f.tl || 0);
   for (let k = 0; k <= 16; k++) { const x = lerp(kb[0], kb[1], k / 16); let fr = 24; for (const f of all) { if (f === S && e.block < 5) continue; /* จี้ท้ายขอทางก่อน เราดื้อนาน ๆ ค่อยอ้อม */ const g = gap(f); if (Math.abs(f.x - x) < (W(f) + e.w) / 2 + .16) fr = Math.min(fr, Math.max(0, g)); } const c = (24 - fr) * 1.1 + Math.abs(x - xc) * 1.2 + Math.abs(x - e.x) * .5; if (c < bc) { bc = c; best = x; free = fr; } }
   for (const f of all) { const g = gap(f); if (g < here && Math.abs(f.x - e.x) < (W(f) + e.w) / 2 + .13) { here = g; lead = f; } }
-  let v = Math.min(clamp(S.v + 8, 13, 34), Math.sqrt(7 / Math.max(Math.abs(K[idx(e.d + 8)]), 1e-4))); if (lead) v = Math.min(v, Math.max(0, lead.v) + Math.max(0, here - .9) * 1.1); e.v = Math.max(0, e.v + clamp(v - e.v, -16 * dt, 6 * dt)); e.brk = v < e.v - 1;
-  e.lead = lead; e.stuck = e.v < 1 ? e.stuck + dt : 0; if (e.stuck > 1.5) for (const f of all) if (f !== S && !f.stop && gap(f) < 16) f.ambGo = S.clock + 2; // ติดไฟแดง: รถข้างหน้าขยับฝ่าออกไปเปิดทาง
+  let v = Math.min(clamp(Math.max(S.v, ...ROAD.near.filter(m => Math.abs(m.d - e.d) < 130).map(m => m.v)) + 8, 13, 34), Math.sqrt(7 / Math.max(Math.abs(K[idx(e.d + 8)]), 1e-4))); if (lead) v = Math.min(v, Math.max(0, lead.v) + Math.max(0, here - .9) * 1.1); e.v = Math.max(0, e.v + clamp(v - e.v, -16 * dt, 6 * dt)); e.brk = v < e.v - 1;
+  e.lead = lead; e.stuck = e.v < 1 ? e.stuck + dt : 0; if (e.stuck > 1.5) for (const f of all) if (f !== S && !f.stop && !f.ply && gap(f) < 16) { ROAD.claim(f); f.ambGo = S.clock + 2; } // ติดไฟแดง: รถข้างหน้าขยับฝ่าออกไปเปิดทาง
   const nx = clamp(e.x + clamp(best - e.x, -2.8 * dt, 2.8 * dt), kb[0], kb[1]), nd = e.d + e.v * dt / scl(e.d, e.x), x0 = clamp(e.x, kb[0], kb[1]); let mv = 0; if (!blocked(cars, i, nd, nx, play)) { mv = nx - e.x; e.x = nx; e.d = nd; } else if (!blocked(cars, i, nd, x0, play)) { e.x = x0; e.d = nd; } else if (!blocked(cars, i, e.d, nx, play)) { mv = nx - e.x; e.x = nx; e.v = Math.min(e.v, 2); } else e.v *= .6;
   e.lx += (mv / dt - e.lx) * Math.min(1, 5 * dt); e.B = bodyAt(e, e.d, e.x); if (e.d > END - 4) e.dead = true;
 }
 function ambuStep(dt) {
   if (ambu && ambu.d > S.d && ambu.d - S.d < 110) S.ambT = S.clock;
   if (ambu && (ambu.dead || !ents.includes(ambu))) { ambu = null; S.ambAt = S.d + rnd(1100, 1900); for (const e of ents) e.amS = 0; }
-  if (!ambu) { if (S.d > S.ambAt && !cop && !(S.held > 0)) { const end = STOP[S.leg + 1]; if (end - S.d < 380 || S.wrong || ents.some(e => (e.stop || e.kind === 'fx' || e.check) && e.rel > -45 && e.rel < 260)) S.ambAt = S.d + 60; else ambStart(); } return; }
-  const a = ambu, g = S.d - a.d; a.t += dt; S.eventAt = Math.max(S.eventAt, S.d + 300);
+  if (!ambu && ROAD.on) { const a = ents.find(e => e.amb && !e.dead && e.d - S.d < 150 && S.d - e.d < 130); if (a) { ambu = Object.assign(a, { t: 0, block: 0, hey: 0, said: 0, ok: a.d > S.d ? 1 : 0 }); toast('รถพยาบาลมา! เปิดทาง', '#ff9a8c', 2.2); sayT = 0; say(line('ambu')); } }
+  if (!ambu) { if (S.d > S.ambAt && ROAD.lead() && !cop && !(S.held > 0)) { const end = STOP[S.leg + 1]; if (end - S.d < 380 || S.wrong || ents.some(e => (e.stop || e.kind === 'fx' || e.check) && e.rel > -45 && e.rel < (ROAD.on ? 130 : 260))) S.ambAt = S.d + 60; else ambStart(); } return; }
+  const a = ambu, g = S.d - a.d; a.t += dt; if (a.rem != null) a.lead = g > 0 && g < 42 && Math.abs(S.x - a.x) < (.75 + a.w) / 2 + .13 ? S : null; S.eventAt = Math.max(S.eventAt, S.d + 300);
   if (!a.ok) {
     if (a.lead === S && g < a.l / 2 + 9) { a.block += dt; a.hey += dt; if (a.hey > 2.2) { a.hey = 0; pts(-200, 'ขวางรถพยาบาล'); S.combo = 0; snd.clip('honk', 1, .8, .95); const t = line('ambmad'); yell = { t: Math.max(2.4, snd.voice(t, 1.2, 0, true) + .4), src: null, cop: a, say: [t], mad: true, h: 2.4, g: { position: new THREE.Vector3() }, rel: 5 }; } }
     else if (g < 45 && !a.said && !snd.talking()) { a.said = 1; const t = line('ambp'); snd.voice(t, .9, 0); yell = { t: 2.6, src: null, cop: a, say: [t], h: 2.4, g: { position: new THREE.Vector3() }, rel: 5 }; }
     if (a.d - a.l / 2 > S.d + 1) { a.ok = 1; if (a.block < 2.2) { pts(1000, 'เปิดทางรถพยาบาล'); S.t += 8; S.cash += 20; S.st.amb = (S.st.amb || 0) + 1; toast('ขอบคุณที่เปิดทาง! เวลา +8 วิ', '#8fe3b0', 2.2); sayT = 0; say(line('ambok')); } else toast('ในที่สุดก็หลบ', '#ffb066', 1.6); }
   }
+  if (ROAD.on) { const out = d => a.d - d > 170 || d - a.d > 120; if (a.rem != null) { if (out(S.d)) { ambu = null; S.ambAt = S.d + rnd(1100, 1900); } return; } let b = null; for (const m of ROAD.near) if (!b || Math.abs(m.d - a.d) < Math.abs(b.d - a.d)) b = m; if (a.t > 120 || out(S.d) && (!b || out(b.d))) a.dead = true; else if (b && Math.abs(g) > 30 && Math.abs(b.d - a.d) < Math.abs(g) - 15) ROAD.pass(a, b); return; }
   if (a.d - S.d > 170 || g > 120 || a.t > 40 && g > 25 || a.t > 75) a.dead = true;
 }
 // ---------- เสียงรอบตัว ----------
@@ -568,6 +570,100 @@ function tvInit() {
   const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = TV.video; tv = { v, slide, live: false }; v.onplaying = () => { if (tv.live) return; tv.live = true; const t = new THREE.VideoTexture(v); t.encoding = still.encoding; MAT.tv.map = t; MAT.tv.needsUpdate = true; }; // เครื่องที่เล่นวิดีโอไม่ได้ จะเห็นเป็นภาพสไลด์แทน
 }
 function tvStep(dt) { if (!tv || (tvT -= dt) > 0) return; tvT = tv.live ? .5 : 2.2; const p = at(S.d, 0, {}), on = S.mode === 'play' && TVS.some(t => Math.hypot(t[0] - p.x, t[1] - p.z) < 280); if (on && tv.v.paused) tv.v.play().catch(() => { }); else if (!on && !tv.v.paused) tv.v.pause(); if (on && !tv.live) tv.slide(); }
+
+// ---------- ถนนร่วมตอนออนไลน์ ----------
+// ถนนชุดเดียวกันทุกเครื่องตอนเล่นออนไลน์ (ส่งข้อมูลผ่าน online.js)
+// รถแต่ละคันมีเครื่องเดียวเป็นคนคิด (เจ้าของ) เครื่องอื่นวาดตาม พอเจ้าของขับผ่านไปแล้วส่งต่อให้คนที่ยังเห็นรถคันนั้น
+// เหตุการณ์ กรวย และของเก็บ คำนวณจากเลขสุ่มชุดเดียวกันที่เจ้าของห้องส่งมาตอนเริ่ม
+const ROAD = (() => {
+  const EVID = 9e6, NEAR = [-34, 320], now = () => performance.now(), inR = (d, p, a = NEAR[0], b = NEAR[1]) => d - p > a && d - p < b;
+  let on = null, arm = null, seq = 0, ev = 0, plan = null, known = new Map(), hand = [], fired = [], used = [], ALL = [], stepAt = 0, near = [];
+  const int = (v, a, b) => Number.isFinite(v = +v) ? Math.min(b, Math.max(a, v)) : a;
+  function seeded(n, f) { const o = Math.random; let a = n >>> 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = o; } }
+  // ---------- เริ่มแข่ง ----------
+  function start(mode) { on = mode === 'play' ? arm : null; arm = null; near = []; hand = []; fired = []; used = []; known.clear(); seq = 0; ev = 0; plan = null; if (!on) return; ALL = [...new Set(CARS), ...BIKES, TYPE.ambulance].filter(Boolean); stepAt = now(); }
+  function begin() { // วางแผนของทั้งเส้นทางจากเลขสุ่มชุดเดียว
+    S.itemAt = S.eventAt = S.coneAt = 1e9; const a = S.d, b = STOP[on.goal];
+    plan = seeded(on.seed, () => { const p = { ev: [], co: [], it: [] }, keys = Object.keys(EV); let bag = [], n = 0;
+      for (let d = a + 230; d < b + 200;) { if (!evOk(d)) { d += 40; continue; } if (!bag.length) { bag = [...keys]; for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[bag[i], bag[j]] = [bag[j], bag[i]]; } } p.ev.push({ n, k: bag.pop(), d, s: Math.random() * 4e9 }); d += ++n % 4 ? rnd(260, 430) : 680; }
+      for (let d = a + 395; d < b + 200;) { const s = Math.random() * 4e9, ok = seeded(s, () => edgeCones(d, true)); if (ok) p.co.push({ d, s }); d += ok ? rnd(170, 300) : 24; }
+      for (let d = a + 180, i = 0; d < b; i++, d += rnd(150, 300)) { const h = hwAt(d) - 1; p.it.push({ n: i, d, k: Math.random() < .4 ? 'hat' : 'tea', x: rnd(-h, h) }); } return p; });
+  }
+  // ---------- ใครรับผิดชอบตรงไหน ----------
+  const above = m => m.d > S.d + 12 || m.d >= S.d - 12 && m.i < on.me; // คนนำขบวนเป็นคนเติมรถ เสมอกันใช้ลำดับในห้อง
+  const ahead = q => !on || !near.some(m => above(m) && q - m.d > -30 && q - m.d < SEE + 15);
+  const behind = q => !on || !near.some(m => q - m.d > -23 && q - m.d < SEE + 15);
+  const seen = (d, r) => !!on && near.some(m => Math.abs(d - m.d) < r);
+  const box = q => !on || !near.some(m => { const g = q + S.d - m.d; return g > -30 && g <= 60 || g > 60 && g < 235 && m.i < on.me; });
+  const lead = () => !on || !near.some(m => above(m) && m.d - S.d < 320);
+  function oppOk(o) { if (!on) return true; for (const m of near) { const p = m.p, dx = o.x - p.x, dz = o.z - p.z, q = Math.hypot(dx, dz); if (q < 285 && above(m) || q < 245 && -Math.sin(p.h) * dx - Math.cos(p.h) * dz > -12) return false; } return true; }
+  const full = () => on ? ents.filter(e => e.kind === 'car' && e.rel < 280).length >= 78 : ents.filter(e => e.kind === 'car').length >= MAXCARS;
+  // ---------- ทุกก้าว ----------
+  function step() { if (!on || !NET) return; stepAt = now(); if (!plan) begin(); S.clock = NET.clock(); train.s = S.clock * 14 % (RAIL.len[RAIL.len.length - 1] - 90); near = NET.mates(S.d); for (const m of near) m.p = at(m.d, 0, {}); spawnPlan(); }
+  function spawnPlan() {
+    for (const e of plan.ev) { if (e.done) continue; const g = e.d - S.d, mover = e.k === 'drunk' || e.k === 'bikers'; if (g > (mover ? 190 : 400)) break; e.done = 1; if (g < -30) continue;
+      if (mover) { if (!lead()) { e.done = 0; continue; } fired.push(e.n); if (fired.length > 3) fired.shift(); }
+      for (const c of ents) if (c.kind === 'car' && !c.stop && !c.amb && c.rem == null && Math.abs(c.d - e.d - 6) < (mover ? 9 : 26) && c.d - S.d > 120 && !seen(c.d, 110)) { c.dead = true; }
+      if (mover) { EV[e.k](e.d); continue; }
+      const had = new Set(ents); seeded(e.s, () => { ev = EVID + e.n * 10; EV[e.k](e.d); ev = 0; });
+      for (const c of ents) if (!had.has(c) && c.kind === 'car') { const r = known.get(c.id); c.ep = 0; if (c.crawl && r && now() - r.t < 2000) { c.rem = r.o; c.ep = r.ep; c.d = r.d; c.x = r.x; c.n = r; c.seen = r.t; } }
+      S.events = (S.events || []).concat(e.k); }
+    for (const c of plan.co) { if (c.done) continue; if (c.d - S.d > 300) break; c.done = 1; if (c.d > S.d - 30) seeded(c.s, () => edgeCones(c.d)); }
+    for (const t of plan.it) { if (t.done) continue; if (t.d - S.d > 230) break; t.done = 1; if (t.d > S.d - 20) add({ kind: t.k, pid: t.n, g: ITEMS[t.k].g.clone(), w: .9, l: .6, d: t.d, x: t.x, v: 0 }); }
+  }
+  const tag = e => { if (!on) return; e.id = ev ? ev++ : (on.me + 1) * 1e5 + ++seq; e.ep = 0; };
+  const take = e => { if (on && e.pid !== undefined) { used.push(e.pid); if (used.length > 5) used.shift(); } };
+  function claim(e, ep) { // รับรถคันนี้มาคิดเอง
+    if (e.rem == null) return; e.rem = null; e.ep = ep ?? (e.ep || 0) + 1; if (e.p || e.amb || e.stop) return; const n = M.lanes[idx(e.d)], h = hwAt(e.d), l = clamp(Math.floor((e.x / h + 1) / 2 * n), 0, n - 1);
+    if (e.bike) { e.slot = clamp(Math.round((e.x / h + 1) / 2 * n), 0, n - 1); e.bias = clamp(e.x - (e.slot ? -h + e.slot * 2 * h / n : -h + .65), -.5, .5); if (e.box) e.bx = clamp(e.x / (h - .5), -1, 1); } else { e.lane = l; e.bias = clamp(e.x - laneX(l, e.d), -.5, .5); e.pw = 0; }
+  }
+  function pass(e, m) { e.ep = (e.ep || 0) + 1; e.rem = m.i; e.seen = now(); e.miss = 0; e.n = { d: e.p ? e.s : e.d, x: e.x, v: e.v, t: now() }; hand.push([e.id, e.ep, m.i]); }
+  function leave(e) { // รถพ้นระยะเราแล้ว ใครยังเห็นอยู่รับต่อ
+    if (!on || e.rem != null || e.dead || e.kind !== 'car' || e.stop && !e.crawl) return; let b = null; for (const m of near) if (inR(e.d, m.d) && (!b || Math.abs(e.d - m.d) < Math.abs(e.d - b.d))) b = m; if (b) pass(e, b);
+  }
+  function leaveOpp(e, x, z) { if (!on || e.rem != null) return; let b = null, bq = 335; for (const m of near) { const q = Math.hypot(m.p.x - x, m.p.z - z); if (q < bq) { bq = q; b = m; } } if (b) pass(e, b); }
+  const orphan = (e, t, mine) => t - e.seen > 2500 && !near.some(m => m.i !== e.rem && mine(m)); // เจ้าของหลุดหรือพับจอ คนใกล้สุดรับแทน
+  function drive(e, dt) { // รถที่เครื่องอื่นคิด: วิ่งตามข้อมูลล่าสุด เกลี่ยให้ลื่น
+    const t = now(), n = e.n, aim = n.d + n.v * Math.min((t - n.t) / 1000 + .07, .8), er = aim - e.d; e.v += ((t - n.t > 1000 ? 0 : n.v) - e.v) * Math.min(1, 8 * dt);
+    if (Math.abs(er) > 14) { e.d = aim; e.x = n.x; } else e.d += Math.max(er < -4 ? -3 * dt : 0, e.v * dt + er * Math.min(1, 4 * dt)); const x0 = e.x; e.x += (n.x - e.x) * Math.min(1, 7 * dt); e.lx += ((e.x - x0) / dt - e.lx) * Math.min(1, 5 * dt); if (e.blink > 0) e.blink -= dt; e.B = bodyAt(e, e.d, e.x);
+    const me = Math.abs(e.d - S.d), o = near.find(m => m.i === e.rem); if (!e.amb && me < 16 && o && Math.abs(e.d - o.d) > me + 14 || orphan(e, t, m => Math.abs(e.d - m.d) < me || Math.abs(e.d - m.d) === me && m.i < on.me)) claim(e);
+  }
+  function driveOpp(e, dt, me) {
+    const t = now(), n = e.n, aim = n.d + n.v * Math.min((t - n.t) / 1000 + .07, .8), er = aim - e.s; e.v += ((t - n.t > 1000 ? 0 : n.v) - e.v) * Math.min(1, 8 * dt); if (Math.abs(er) > 14) e.s = aim; else e.s += Math.max(0, e.v * dt + er * Math.min(1, 4 * dt)); e.s = clamp(e.s, 0, e.p.len - .5); e.B = oppBody(e, e.s);
+    const q = e.dist = Math.hypot(e.B[0] - me.x, e.B[1] - me.z); if (q > 345) e.dead = true; else if (orphan(e, t, m => Math.hypot(m.p.x - e.B[0], m.p.z - e.B[1]) < q)) claim(e);
+  }
+  const ply = () => on ? near.filter(m => Math.abs(m.d - S.d) < 460).map(m => ({ kind: 'car', ply: 1, bike: true, d: m.d, x: m.x, v: Math.max(0, m.v), w: .6, l: 1.9, h: 1.7 })) : [];
+  // ---------- ส่ง ----------
+  const flags = e => (e.brk ? 1 : 0) | (e.blink > 0 ? 2 : 0) | (e.bd > 0 ? 4 : 0) | (e.drunk ? 8 : 0) | (e.amb ? 16 : 0) | (e.pair ? 32 : 0) | (e.box ? 64 : 0);
+  function pack() { // null = เกมเครื่องนี้หยุดเดินอยู่ เช่นพับจอ
+    if (!on || !plan || now() - stepAt > 600) return null; const a = [], b = [];
+    for (const e of ents) if (e.kind === 'car' && e.id && e.rem == null && !e.dead && !e.fresh && !(e.stop && !e.crawl)) a.push(e.id, e.ep, e.ty ?? -1, Math.round(e.d * 100), Math.round(e.x * 100), Math.round(e.v * 10), flags(e));
+    for (const e of opp) if (e.id && e.rem == null && !e.dead) b.push(e.id, e.ep, e.ty, OPL.indexOf(e.p) * 4 + e.lane, Math.round(e.s * 100), Math.round(e.v * 10));
+    const m = { t: 'w', o: on.me, a, b, h: hand, m: fired, u: used, q: XING.flatMap((x, i) => x.open > S.clock && !x.net ? [i] : []) }; hand = []; return m;
+  }
+  function cut(m, d) { // เจ้าของห้องคัดเฉพาะรถที่ผู้รับมองเห็น
+    const a = [], b = [], p = at(d, 0, {}); for (let i = 0; i + 6 < m.a.length; i += 7) { const g = m.a[i + 3] / 100 - d; if (g > (m.a[i + 6] & 16 ? -150 : -70) && g < 450) for (let k = 0; k < 7; k++) a.push(m.a[i + k]); }
+    for (let i = 0; i + 5 < m.b.length; i += 6) { const l = OPL[m.b[i + 3] >> 2]; if (!l) continue; const o = oppAt(l, clamp(m.b[i + 4] / 100, 0, l.len), {}); if (Math.hypot(o.x - p.x, o.z - p.z) < 365) for (let k = 0; k < 6; k++) b.push(m.b[i + k]); } return { ...m, a, b };
+  }
+  // ---------- รับ ----------
+  const arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : [], clean = m => ({ t: 'w', o: int(m.o, 0, 5) | 0, a: arr(m.a, 1400).map(v => int(v, -1e7, 1e8)), b: arr(m.b, 900).map(v => int(v, -1e7, 1e8)), h: arr(m.h, 200).filter(Array.isArray).map(h => h.slice(0, 3).map(v => int(v, 0, 1e8))), m: arr(m.m, 3).map(v => int(v, 0, 999)), u: arr(m.u, 5).map(v => int(v, 0, 999)), q: arr(m.q, 40).map(v => int(v, 0, 999) | 0) });
+  function owns(e, ep, o) { const c = e.rem == null ? on.me : e.rem; if (c === o) { e.ep = Math.max(e.ep || 0, ep); return true; } if (ep > (e.ep || 0) || ep === (e.ep || 0) && o < c) { e.rem = o; e.ep = ep; return true; } return false; }
+  function got(m) {
+    if (!on || !plan || m.o === on.me) return; const t = now(), o = m.o, hit = new Set(), cm = new Map(), om = new Map(); for (const e of ents) if (e.id) cm.set(e.id, e); for (const e of opp) if (e.id) om.set(e.id, e);
+    for (let i = 0; i + 6 < m.a.length; i += 7) { const [id, ep, ty, d0, x0, v0, f] = m.a.slice(i, i + 7), n = { d: d0 / 100, x: clamp(x0 / 100, -15, 15), v: clamp(v0 / 10, 0, 45), t, o, ep }; if (n.d < 0 || n.d > END) continue; if (id >= EVID) known.set(id, n); let e = cm.get(id);
+      if (!e) { const c = ALL[ty]; if (id >= EVID || !c || !inR(n.d, S.d, f & 16 ? -140 : NEAR[0])) continue; e = birth(c, ty, n, f); e.id = id; e.ep = ep; e.rem = o; }
+      else if (e.stop && !e.crawl || !owns(e, ep, o)) continue; e.n = n; e.seen = t; e.miss = 0; hit.add(e); e.brk = !!(f & 1); e.box = f & 64 ? 1 : 0; e.bd = f & 4 ? 1 : -1; if (f & 2) e.blink = Math.max(e.blink || 0, .5); else e.blink = 0; }
+    for (let i = 0; i + 5 < m.b.length; i += 6) { const [id, ep, ty, pl, s0, v0] = m.b.slice(i, i + 6), p = OPL[pl >> 2], l = pl & 3, n = { d: s0 / 100, v: clamp(v0 / 10, 0, 30), t, o, ep }; if (!p || l >= p.lanes || n.d < 0 || n.d > p.len) continue; let e = om.get(id);
+      if (!e) { const c = ALL[ty], w = oppAt(p, n.d, {}), me = at(S.d, 0, {}); if (!c || Math.hypot(w.x - me.x, w.z - me.z) > 330) continue; e = { kind: 'opp', id, ep, rem: o, ty, g: c.g.clone(), p, lane: l, s: n.d, v: n.v, want: rnd(4, 7.5), h: c.h, w: c.w, l: c.l, tail: c.tail }; e.B = oppBody(e, e.s); e.dist = Math.hypot(w.x - me.x, w.z - me.z); p.cars[l].push(e); opp.push(e); scene.add(e.g); }
+      else if (!owns(e, ep, o)) continue; e.n = n; e.seen = t; e.miss = 0; hit.add(e); }
+    for (const h of m.h) { const e = cm.get(h[0]) || om.get(h[0]); if (!e || h[1] < (e.ep || 0)) continue; if (h[2] === on.me) { if (e.rem != null) claim(e, h[1]); e.ep = h[1]; } else { e.rem = h[2]; e.ep = h[1]; e.seen = t; } e.miss = 0; hit.add(e); }
+    for (const e of [...ents, ...opp]) if (e.rem === o && !hit.has(e) && (e.miss = (e.miss || 0) + 1) > 5) e.dead = true;
+    for (const n of m.m) { const e = plan.ev[n]; if (e && e.d < S.d + 900) e.done = 1; } for (const n of m.u) { const q = plan.it[n]; if (q) q.done = 1; for (const e of ents) if (e.pid === n) e.dead = true; } for (const i of m.q) if (XING[i]) { XING[i].open = S.clock + .6; XING[i].net = 1; setTimeout(() => XING[i].net = 0, 700); }
+  }
+  function birth(c, ty, n, f) { const bike = BIKES.includes(c), e = add({ kind: 'car', ty, bike, police: c.name === 'ambulance', g: c.g.clone(), w: c.w, l: c.l, h: c.h, tail: c.tail, d: n.d, x: n.x, v: n.v, n, lane: 0, slot: 0, want: bike ? rnd(7, 12) : rnd(8, 15) * (c.w > 2 ? .8 : 1), react: bike ? .2 : rnd(.25, 1.7), gapW: bike ? 1.2 : rnd(1.3, 4.4), bias: 0, wa: bike ? .22 : rnd(.05, .24), wf: rnd(.25, .8), ph: rnd(0, 6), turn: rnd(3, 16), tap: bike ? 99 : rnd(2, 12), wait: 0, stuck: 0, lx: 0 });
+    if (f & 16) Object.assign(e, { amb: 1, want: 20, react: 0, gapW: .8, wa: 0, wf: 0, ph: 0, t: 0, block: 0, hey: 0, sp: 0, lane: 1 }); if (f & 8) Object.assign(e, { drunk: true, want: 9, title: 'ระวัง! คันหน้าขับเป๋', say: talk('drunk', 4) }); if (f & 32) Object.assign(e, { pair: true, want: 5, say: [1, 2, 3].map(() => line('bikers', n.x < 0 ? 'harry' : 'liam')) }); return e; }
+  return { start, step, got, pack, cut, clean, claim, leave, leaveOpp, pass, drive, driveOpp, ply, ahead, behind, seen, box, lead, oppOk, full, tag, take, arm: a => arm = a, type: c => on ? ALL.indexOf(c) : undefined, get on() { return !!on; }, get me() { return on ? on.me : 0; }, get near() { return near; }, get plan() { return plan; } };
+})();
 
 // ---------- อัปเดต ----------
 const sus = { p: 0, pv: 0, h: 0, hv: 0, a: 0, v: 0, c: 0, up: 0 }; // โช้ก: p = มุมหน้าทิ่ม(+)/หน้าเชิด(-) h = ตัวรถยุบ(-)/เด้ง(+)
@@ -586,7 +682,7 @@ function suspend(dt) { // สปริงกับตัวหน่วง ร�
 let NET = null, pad = 0; // pad = แป้นเลี้ยวบนจอสัมผัส −1 ถึง 1
  const racing = () => !!NET && NET.racing();
 function step(dt) {
-  const play = S.mode === 'play', lock = play && racing() && NET.wait(); if (lock) S.v = 0; if (racing()) S.t = 900; S.clock += dt; const H = hwAt(S.d), steer = play && !lock ? clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + pad, -1, 1) : 0, brake = play && keys.down, gas = play && !lock && keys.up && !brake, k = K[idx(S.d)], kk = Math.abs(K[idx(S.d + 6)]);
+  const play = S.mode === 'play', lock = play && racing() && NET.wait(); if (lock) S.v = 0; if (racing()) S.t = 900; S.clock += dt; ROAD.step(); const H = hwAt(S.d), steer = play && !lock ? clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + pad, -1, 1) : 0, brake = play && keys.down, gas = play && !lock && keys.up && !brake, k = K[idx(S.d)], kk = Math.abs(K[idx(S.d + 6)]);
   if (play) {
     S.t -= dt; if (S.t <= 0) { S.t = 0; return end('หมดเวลา ผู้โดยสารไปขึ้นรถไฟฟ้าแล้ว'); }
     S.boost = !!keys.boost && !brake && !lock; // เทอร์โบไม่จำกัด กดเมื่อไรก็พุ่ง
@@ -603,7 +699,7 @@ function step(dt) {
       if (e.kind === 'car') { if (S.safe <= 0) { const side = Math.abs(e.was2) < (e.l + 1.7) / 2, sp = Math.abs(S.v - e.v); if (!side && sp > 12) hit(e); else if (side || sp > 2.5) scrape(e, side); }
         { const pd = (e.l + 1.7) / 2 - Math.abs(rel), px = -over, lim = H - .35, sd = Math.sign(S.x - e.x) || 1; // รถแข็งเสมอแม้ช่วงอมตะ: ชนท้ายก็หยุดที่ท้าย เบียดข้างก็โดนดันออก
           if (rel > 0 && (pd < 1.1 || pd < px)) { S.d = Math.max(Math.min(d0, S.d), S.d - pd); S.v = Math.min(S.v, Math.max(0, e.v)); } else { const step = Math.min(px, 5 * dt); if (S.x * sd + step < lim || S.wrong) S.x += sd * step; else if (rel > 0) { S.d = Math.min(d0, S.d); S.v = Math.min(S.v, Math.max(0, e.v)); } else S.x -= sd * step; if (S.vx * sd < 0) S.vx = 0; } } } else if (e.kind === 'flood') { if (!S.wet) { toast('ลุยน้ำ!', '#a9d8ff', .8); snd.tone(300, .3, 'sawtooth', .1, 90); } S.wet = .2; }
-      else if (!e.used) { e.used = true; if (e.kind === 'hat') { pts(150, 'เก็บหมวก'); S.hp = Math.min(3, S.hp + 1); toast('ได้หมวกคืน 1 ใบ', '#ffb066'); snd.tone(520, .25, 'triangle', .3, 1040); e.dead = true; } else if (e.kind === 'tea') { S.t += 6; pts(100, 'ชาเย็น'); S.cash += 5; toast('ชาเย็น! เวลา +6 วิ', '#ffb066'); snd.tone(700, .2, 'sine', .3, 1400); e.dead = true; } else { S.v *= .85; S.shake = .12; e.fly = 1; snd.tone(190, .15, 'square', .2, 80); } }
+      else if (!e.used) { e.used = true; ROAD.take(e); if (e.kind === 'hat') { pts(150, 'เก็บหมวก'); S.hp = Math.min(3, S.hp + 1); toast('ได้หมวกคืน 1 ใบ', '#ffb066'); snd.tone(520, .25, 'triangle', .3, 1040); e.dead = true; } else if (e.kind === 'tea') { S.t += 6; pts(100, 'ชาเย็น'); S.cash += 5; toast('ชาเย็น! เวลา +6 วิ', '#ffb066'); snd.tone(700, .2, 'sine', .3, 1400); e.dead = true; } else { S.v *= .85; S.shake = .12; e.fly = 1; snd.tone(190, .15, 'square', .2, 80); } }
     }
     if (play && was > 0 && rel <= 0) {
       if (e.drunk) { pts(500, 'หลบคนเมา'); S.cash += 50; toast('รอดจากคนเมา +50 ฿', '#8fe3b0', 1.8); } else if (e.check && S.v * 3.6 > 62) { pts(-300, 'ขับเร็ว'); S.cash = Math.max(0, S.cash - 30); toast('ขับเร็วผ่านด่าน −30 ฿', '#ff7a66', 1.8); }
@@ -611,18 +707,18 @@ function step(dt) {
     }
     if (e.title && rel < 95 && rel > 0 && play && !e.told) { e.told = true; toast(e.title, '#fff', 2.2); snd.voice(e.title, .95); }
 
-    if (e.fly) { e.fly += dt; e.d += (S.v + 5) * dt; if (e.fly > 2) e.dead = true; } if ((rel < -34 || rel > 420) && !e.amb) e.dead = true;
+    if (e.fly) { e.fly += dt; e.d += (S.v + 5) * dt; if (e.fly > 2) e.dead = true; } if ((rel < -34 || rel > (ROAD.on && !e.stop && e.kind === 'car' ? 330 : 420)) && (!e.amb || ROAD.on && e !== ambu && e.rem == null && Math.abs(rel) > 420)) { ROAD.leave(e); e.dead = true; }
   }
   ents = ents.filter(e => !e.dead || (scene.remove(e.g), false)); traffic2(dt); if (play) { median(dt); face(dt); chase(dt); ambuStep(dt); if (S.boost && S.v > 32 && S.clock > (S.tz || 0) && Math.random() < dt * .5) { S.tz = S.clock + 9; say(line('turbo')); } } ambience(dt, play); tvStep(dt);
-  const far = S.d + SEE; for (let l = 0; l < M.lanes[idx(far)]; l++) { let last = 0; for (const e of ents) if (e.kind === 'car' && !e.bike && Math.abs(e.x - laneX(l, e.d)) < 1.7 && e.d > last) last = e.d + e.l / 2; S['g' + l] ||= nextGap(far); if (far - Math.max(last, S.d + 60) > Math.max(1.6, S['g' + l] - 5)) { spawn(l, far); S['g' + l] = nextGap(far); } }
-  if (Math.random() < dt * .8 && ents.filter(e => e.bike).length < (touch ? 10 : 20)) spawnBike(Math.random() < .5 ? far : S.d - 26); crowdStep(dt); chatter(dt);
+  const far = S.d + SEE; for (let l = 0; l < M.lanes[idx(far)]; l++) { let last = 0; for (const e of ents) if (e.kind === 'car' && !e.bike && Math.abs(e.x - laneX(l, e.d)) < 1.7 && e.d > last) last = e.d + e.l / 2; S['g' + l] ||= nextGap(far); if (ROAD.ahead(far) && far - Math.max(last, S.d + 60) > Math.max(1.6, S['g' + l] - 5)) { spawn(l, far); S['g' + l] = nextGap(far); } }
+  if (Math.random() < dt * .8 && ents.filter(e => e.bike).length < (touch || ROAD.on ? 12 : 20)) { const f = Math.random() < .5; if (f ? ROAD.ahead(far) : ROAD.behind(S.d - 26)) spawnBike(f ? far : S.d - 26); } crowdStep(dt); chatter(dt);
   if (play && S.d + 200 > S.itemAt) { const k = S.hp < 3 && Math.random() < .5 ? 'hat' : 'tea'; add({ kind: k, g: ITEMS[k].g.clone(), w: .9, l: .6, d: S.itemAt + 30, x: rnd(-H + 1, H - 1), v: 0 }); S.itemAt += rnd(150, 300); } if (S.d + 190 > S.eventAt) S.eventAt += event(S.eventAt + 20) ? rnd(260, 430) : 40;
   if (play) { for (const s of M.signals) { const q = s * DS - LINE + 1.2; if (d0 < q && S.d >= q && red(s)) { if (ambu && ambu.d > S.d && ambu.d - S.d < 110 || S.clock - (S.ambT || -99) < 7) heckle(); else if (Math.random() < .6) say(line('red')); pts(-300, 'ฝ่าไฟแดง'); S.cash = Math.max(0, S.cash - 20); toast('ฝ่าไฟแดง −20 ฿', '#ff7a66', 1.4); snd.tone(2100, .35, 'sine', .12); } } if (S.d >= STOP[S.leg + 1]) arrive(); }
   for (const s of M.signals) { const q = s * DS - LINE - S.d; if (q < -5 || q > 235) continue; const R = red(s), k = 'sg' + s; // ไฟเพิ่งแดง มอเตอร์ไซค์มารวมกันหน้ารถยนต์
-    if (R && !S[k]) { S[k] = 1; S['ok' + s] = 0; if (q > 60) { const h = hwAt(s * DS - LINE) - .6, n = 5 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) { const d = s * DS - LINE - 1.5 - (i % 2) * 2.4, x = -h + (i + .5) * 2 * h / n; if (ents.some(e => e.kind === 'car' && e.d + e.l / 2 > s * DS - LINE - BOX - 2 && e.d - e.l / 2 < d + 1.5 && Math.abs(e.x - x) < (e.w + .8) / 2)) continue; const b = spawnBike(d); if (b) { b.x = x; b.bx = x / h * .99; b.fresh = 0; b.v = 0; b.box = 1; b.ph = Math.min(b.ph, 5); if (ents.some(f => f !== b && f.kind === 'car' && Math.abs(f.d - b.d) < (f.l + b.l) / 2 + .2 && Math.abs(f.x - b.x) < (f.w + b.w) / 2 + .1)) b.dead = true; } } } } else if (!R) S[k] = 0;
+    if (R && !S[k]) { S[k] = 1; S['ok' + s] = 0; if (q > 60 && ROAD.box(q)) { const h = hwAt(s * DS - LINE) - .6, n = 5 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) { const d = s * DS - LINE - 1.5 - (i % 2) * 2.4, x = -h + (i + .5) * 2 * h / n; if (ents.some(e => e.kind === 'car' && e.d + e.l / 2 > s * DS - LINE - BOX - 2 && e.d - e.l / 2 < d + 1.5 && Math.abs(e.x - x) < (e.w + .8) / 2)) continue; const b = spawnBike(d); if (b) { b.x = x; b.bx = x / h * .99; b.fresh = 0; b.v = 0; b.box = 1; b.ph = Math.min(b.ph, 5); if (ents.some(f => f !== b && f.kind === 'car' && Math.abs(f.d - b.d) < (f.l + b.l) / 2 + .2 && Math.abs(f.x - b.x) < (f.w + b.w) / 2 + .1)) b.dead = true; } } } } else if (!R) S[k] = 0;
     if (play && R && !S['ok' + s] && Math.abs(S.v) < 1 && q > -.3 && q < BOX + .5) { S['ok' + s] = 1; S.st.box++; pts(200, 'จอดถูกช่อง'); S.cash += 20; toast('จอดในช่องมอเตอร์ไซค์ +20 ฿', '#8fe3b0', 1.8); if (Math.random() < .5) say(line('box')); } }
   if (play && SPOT[idx(S.d + 46)] === 3 && S.adAt !== idx(S.d + 46) && S.d > (S.adN || 0)) { S.adAt = idx(S.d + 46); S.adN = S.d + 900; say(line(TVG.has(S.adAt) ? 'tv' : 'ad')); } S.anger = Math.max(0, S.anger - dt * .55); if (yell && (yell.t -= dt) <= 0) yell = null; if (play && (S.horn -= dt) < 0) { S.horn = rnd(2.5, 8); if (jam(S.d) > .5) { snd.clip('honk', Math.random() * 2 | 0, rnd(.1, .3), rnd(.82, 1.12), rnd(-.8, .8)); } }
-  suspend(dt); blinker(dt); train.s = (train.s + 14 * dt) % (RAIL.len[RAIL.len.length - 1] - 90); S.shake = Math.max(0, S.shake - dt); if (toastT > 0 && (toastT -= dt) <= 0) $('toast').className = ''; if (sayT > 0) sayT -= dt; capStep(dt); snd.engine(S.v, gas || S.boost, play, S.boost, dt);
+  suspend(dt); blinker(dt); if (!ROAD.on) train.s = (train.s + 14 * dt) % (RAIL.len[RAIL.len.length - 1] - 90); S.shake = Math.max(0, S.shake - dt); if (toastT > 0 && (toastT -= dt) <= 0) $('toast').className = ''; if (sayT > 0) sayT -= dt; capStep(dt); snd.engine(S.v, gas || S.boost, play, S.boost, dt);
 }
 const scl = (d, x) => clamp(1 - K[idx(d)] * x, .4, 1.5); // ในโค้ง เลนในสั้นกว่าเลนนอก
 function kerb(e, d) { // ระยะซ้ายสุด ขวาสุดที่ตัวรถทั้งคันยังไม่แตะขอบฟุตบาท รวมส่วนหัวท้ายที่ล้ำออกในโค้ง
@@ -642,7 +738,7 @@ function bodyHit(cars, i, d, x) { // ชนตัวรถจริงในโ�
 }
 const XING = []; for (const p of OPL) for (let k = 0; k + 1 < p.n; k++) { const ax = p.a[k * 4], az = p.a[k * 4 + 1], bx = p.a[k * 4 + 4], bz = p.a[k * 4 + 5]; for (let i = 0; i < N - 1; i++) { if (M.y[i] > .4 || Math.abs(X(i) - ax) > 12 || Math.abs(Z(i) - az) > 12) continue; const ux = X(i + 1) - X(i), uz = Z(i + 1) - Z(i), vx = bx - ax, vz = bz - az, D = ux * vz - uz * vx; if (Math.abs(D) < .35 * Math.hypot(ux, uz) * Math.hypot(vx, vz)) continue; const q = ((ax - X(i)) * vz - (az - Z(i)) * vx) / D, w = ((ax - X(i)) * uz - (az - Z(i)) * ux) / D; if (q >= 0 && q < 1 && w >= 0 && w < 1) XING.push({ p, s: lerp(p.s[k], p.s[k + 1], w), d: (i + q) * DS, r: M.hw[i] + 1.5 }); } } // จุดที่ถนนอื่นตัดผ่านเลนเรา
 function yieldOpp(e, dt) { // รถที่จะตัดผ่านถนนเรา: รอให้ทางว่างก่อน รอนานแล้วรถฝั่งเราจะเปิดทางให้
-  let v = 99; for (const q of XING) { if (q.p !== e.p) continue; const g = q.s - q.r - e.s - e.l / 2; if (g < -.5 || g > 25) continue; const busy = S.mode === 'play' && S.d > q.d - 16 - S.v && S.d < q.d + 5 || ents.some(f => f.kind === 'car' && !f.dead && f.d + f.l / 2 > q.d - 6 - f.v * 1.3 && f.d - f.l / 2 < q.d + p_w(e)); if (busy) { v = Math.min(v, Math.max(0, g * .8)); if (g < 3 && e.v < .5) { e.wt = (e.wt || 0) + dt; if (e.wt > 6) q.open = S.clock + 5; } } else e.wt = 0; } return v;
+  let v = 99; for (const q of XING) { if (q.p !== e.p) continue; const g = q.s - q.r - e.s - e.l / 2; if (g < -.5 || g > 25) continue; const busy = S.mode === 'play' && S.d > q.d - 16 - S.v && S.d < q.d + 5 || ROAD.near.some(m => m.d > q.d - 16 - m.v && m.d < q.d + 5) || ents.some(f => f.kind === 'car' && !f.dead && f.d + f.l / 2 > q.d - 6 - f.v * 1.3 && f.d - f.l / 2 < q.d + p_w(e)); if (busy) { v = Math.min(v, Math.max(0, g * .8)); if (g < 3 && e.v < .5) { e.wt = (e.wt || 0) + dt; if (e.wt > 6) q.open = S.clock + 5; } } else e.wt = 0; } return v;
 }
 const p_w = e => e.w / 2 + 3.4;
 function blocked(cars, i, d, x, play) { // ถ้าขยับไป (d,x) จะชนใครไหม
@@ -652,9 +748,9 @@ function blocked(cars, i, d, x, play) { // ถ้าขยับไป (d,x) จ
   if (play && Math.abs(S.d - d) < e.l / 2 + 1 && Math.abs(S.x - x) < e.w / 2 + .45 && !(Math.abs(S.d - e.d) < e.l / 2 + 1 && Math.abs(S.x - e.x) < e.w / 2 + .45)) return S; return bodyHit(cars, i, d, x);
 }
 function traffic(dt, play) { if (play && S.d > (S.coneAt ??= S.d + 160)) S.coneAt = S.d + (edgeCones(S.d + 235) ? rnd(170, 300) : 24);
-  const cars = ents.filter(e => e.kind === 'car').sort((a, b) => a.d - b.d), n = cars.length; oppNear = opp.filter(o => o.B && !o.dead && o.dist < 150); for (const e of cars) e.B = bodyAt(e, e.d, e.x);
+  const cars = ents.filter(e => e.kind === 'car').concat(ROAD.ply()).sort((a, b) => a.d - b.d), n = cars.length; oppNear = opp.filter(o => o.B && !o.dead && o.dist < 150); for (const e of cars) e.B = bodyAt(e, e.d, e.x);
   for (let i = 0; i < n; i++) {
-    const e = cars[i], j = jam(e.d); if (e.stop) { e.v = e.crawl || 0; if (e.crawl && i < n - 1) for (let q = i + 1; q < n && cars[q].d - e.d < 9; q++) if (Math.abs(cars[q].x - e.x) < 1.6) e.v = 0; e.d += e.v * dt; e.x = clamp(e.x, -hwAt(e.d) + .6, hwAt(e.d) - 1); continue; }
+    const e = cars[i], j = jam(e.d); if (e.ply) continue; if (e.rem != null) { ROAD.drive(e, dt); continue; } if (e.stop) { e.v = e.crawl || 0; if (e.crawl && i < n - 1) for (let q = i + 1; q < n && cars[q].d - e.d < 9; q++) if (Math.abs(cars[q].x - e.x) < 1.6) e.v = 0; e.d += e.v * dt; e.x = clamp(e.x, -hwAt(e.d) + .6, hwAt(e.d) - 1); continue; }
     if (e.amb) { ambDrive(cars, i, e, dt, play); continue; } const pull = ambNear(e); if (!pull) e.amS = 0;
     if (e.rel > 100) { let hitf = null; for (let q = Math.max(0, i - 8); q < Math.min(n, i + 9); q++) { const f = cars[q]; if (f !== e && !f.dead && (f.stop || f.say || f.pair) && Math.abs(f.d - e.d) < (f.l + e.l) / 2 && Math.abs(f.x - e.x) < (f.w + e.w) / 2) hitf = f; } if (hitf && !e.say && !e.pair) { e.dead = true; continue; } }
     let v = e.want * (e.bike ? lerp(1, .7, j) : lerp(1, .68, j)), lead = null, lg = 99; const near = Math.abs(K[idx(e.d + 5)]); v = Math.min(v, Math.sqrt(5 / Math.max(near, 1e-4)));
@@ -674,7 +770,7 @@ function traffic(dt, play) { if (play && S.d > (S.coneAt ??= S.d + 160)) S.coneA
     for (let q = Math.max(0, i - 6); q < Math.min(n, i + 7) && mv; q++) { const f = cars[q]; if (f !== e && Math.abs(f.d - e.d) < (f.l + e.l) / 2 + .3 && Math.sign(f.x - e.x) === Math.sign(mv) && Math.abs(f.x - e.x) < (f.w + e.w) / 2 + .18) { mv = 0; if (f.d > e.d && Math.abs(tx - e.x) > .7) e.yv = f.v - .8; } }
     if (play && Math.abs(e.rel) < e.l / 2 + 1 && Math.sign(S.x - e.x) === Math.sign(mv) && Math.abs(S.x - e.x) < e.w / 2 + .75 && !e.drunk) mv = 0;
     const nd = e.d + e.v * dt / scl(e.d, e.x), nx = clamp(e.x + mv, kb[0], kb[1]), sx = clamp(e.x, kb[0], kb[1]); let bf; // ขยับเฉพาะเมื่อที่ว่างจริง
-    if (!(bf = blocked(cars, i, nd, nx, play))) { mv = nx - e.x; e.x = nx; e.d = nd; e.hold = 0; } else if (!blocked(cars, i, nd, sx, play)) { mv = 0; e.x = sx; e.d = nd; } else { mv = 0; e.v = Math.min(e.v, Math.max(0, bf.v || 0) * .5); e.hold = (e.hold || 0) + dt; if (Math.abs(e.rel) > 110 && e.hold > 2 && !e.say) e.dead = true; else if (e.hold > 1.5 && bf.d > e.d && !blocked(cars, i, e.d - .8 * dt, e.x, play)) e.d -= .8 * dt; } e.lx += (mv / dt - e.lx) * Math.min(1, 5 * dt); if (e.blink > 0) e.blink -= dt; e.B = bodyAt(e, e.d, e.x);
+    if (!(bf = blocked(cars, i, nd, nx, play))) { mv = nx - e.x; e.x = nx; e.d = nd; e.hold = 0; } else if (!blocked(cars, i, nd, sx, play)) { mv = 0; e.x = sx; e.d = nd; } else { mv = 0; e.v = Math.min(e.v, Math.max(0, bf.v || 0) * .5); e.hold = (e.hold || 0) + dt; if (Math.abs(e.rel) > 110 && e.hold > 2 && !e.say && !ROAD.seen(e.d, 110)) e.dead = true; else if (e.hold > 1.5 && bf.d > e.d && !blocked(cars, i, e.d - .8 * dt, e.x, play)) e.d -= .8 * dt; } e.lx += (mv / dt - e.lx) * Math.min(1, 5 * dt); if (e.blink > 0) e.blink -= dt; e.B = bodyAt(e, e.d, e.x);
   }
 }
 
@@ -823,14 +919,16 @@ function netStart() {
   if (typeof Online !== 'function') return; if (/claude/.test(location.hostname)) { $('bNet').classList.add('hide'); return; } // หน้า artifact ต่อออกนอกไม่ได้
   NET = Online({ touch, S, STOP, scene, stopName: i => M.stops[i][0], toast, say: t => { sayT = 0; say(t, 'เรา'); }, cap, voice: (t, v) => snd.voice(t, v, 0, true), beep: hi => snd.tone(hi ? 1040 : 620, hi ? .4 : .14, 'triangle', .25), braking: () => keys.down, taunts: () => (POOL.race || []).map(x => x[0]), pickTaunt: () => line('race'), rider,
     net() { S.mode = 'net'; show(); }, menu() { reset('menu', startLeg); head = null; show(); }, stop() { S.v = 0; },
-    race(leg, i, n) { snd.init(); reset('play', leg); const H = hwAt(S.d) - .9; S.x = n > 1 ? lerp(-H, H, i / (n - 1)) : 0; S.v = 0; S.safe = 6; head = null; show(); },
+    world: ROAD, cop: () => cop,
+    race(leg, i, n, arm) { snd.init(); ROAD.arm(arm); reset('play', leg); const H = hwAt(S.d) - .9; S.x = n > 1 ? lerp(-H, H, i / (n - 1)) : 0; S.v = 0; S.safe = 6; head = null; show(); },
+    chaser(p, c, t) { if (!c) { if (p.k) p.k.visible = false; return; } if (!p.k) { p.k = COP.g.clone(); scene.add(p.k); } p.k.visible = true; place(p.k, p.d + c[0], c[1]); at(p.d + c[0], c[1], _q); const f = t * 5 % 1 < .5; for (const s of [-1, 1]) { const on = f === s > 0; glow.add(_q.x + Math.cos(_q.h) * s * .3, _q.y + 1.15, _q.z - Math.sin(_q.h) * s * .3, on ? 2.6 : .5, on ? 2.6 : .5, s > 0 ? 0xff2020 : 0x2850ff, 1); } }, // สายตรวจที่ไล่เพื่อนอยู่
     freeX(d, x) { const H = hwAt(d) - .4, near = ents.filter(e => e.kind === 'car' && !e.dead && Math.abs(e.d - d) < (e.l + 1.9) / 2), ok = q => !near.some(e => Math.abs(e.x - q) < (e.w + .7) / 2 + .04); if (!near.length || x > H + .3) return x; for (let k = 0; k < 14; k++) for (const s of [1, -1]) { const q = x + s * k * .25; if (Math.abs(q) <= H && ok(q)) return q; } return null; },
     place(p, fade, t) { const g = p.g; place(g, p.d, p.x); g.lean.rotation.z = -p.lx * .06; for (const m of g.mats) { m.transparent = fade; m.opacity = fade ? .35 : 1; } at(p.d - .85, p.x, _q); const b = p.f & 2; glow.add(_q.x, _q.y + .84, _q.z, b ? 1.2 : .6, b ? 1.2 : .6, 0xff2a14, .6); const s = p.f & 4 ? -1 : p.f & 8 ? 1 : 0; if (s && t * 1.5 % 1 < .55) { at(p.d - .85, p.x + s * .3, _q); glow.add(_q.x, _q.y + .88, _q.z, .85, .85, 0xff9a18, 1); } at(p.d + 6, p.x, _q); streak.add(_q.x, _q.y + .11, _q.z, 4, 12, 0xffe6b8, .2, _q.h); },
     project(p) { if (p.d < S.d - 1) return null; v3.copy(p.g.position); v3.y += 2.25; v3.project(cam); if (v3.z > 1 || Math.abs(v3.x) > .98) return null; return [(v3.x + 1) / 2 * innerWidth, Math.max(140, (1 - v3.y) / 2 * innerHeight)]; } });
   $('bNet').onclick = () => { snd.init(); NET.open(); };
 }
 function start() {
-  build(); post = Post(renderer, cam, touch); size(); if (IMG.hero) $('start').style.backgroundImage = `linear-gradient(90deg,#0a0c16e6,#0a0c1699 50%,#0a0c1622),url(${ART.tex.hero})`; reset('menu'); show(); $('load').remove(); netStart(); let last = performance.now(); window.bkk = { get post() { return post; }, setView, spawn, TYPE, crowd, honk, get yell() { return yell; }, get cop() { return cop; }, get ambu() { return ambu; }, get NET() { return NET; }, ambStart, ambX, copStart, fill: () => traffic2(0), at, XING, TSIG, TURNS, TWIN, SPOT, GAP, CUT, onRoad, onLane, stairDir, stairX, sus, rear, rLim, isle, POLES, line, POOL, TVS, TVG, MAT, get tv() { return tv; }, STOP, pts, M, kerb, oppAt, lightOf, snd, opp: () => opp, OPL, camera: cam, get res() { return res; }, S, keys, step, draw, hud, play, reset, EV, hwAt, scene, renderer, K, idx, ents: () => ents, leg: n => startLeg = n };
+  build(); post = Post(renderer, cam, touch); size(); if (IMG.hero) $('start').style.backgroundImage = `linear-gradient(90deg,#0a0c16e6,#0a0c1699 50%,#0a0c1622),url(${ART.tex.hero})`; reset('menu'); show(); $('load').remove(); netStart(); let last = performance.now(); window.bkk = { ROAD, get post() { return post; }, setView, spawn, TYPE, crowd, honk, get yell() { return yell; }, get cop() { return cop; }, get ambu() { return ambu; }, get NET() { return NET; }, ambStart, ambX, copStart, fill: () => traffic2(0), at, XING, TSIG, TURNS, TWIN, SPOT, GAP, CUT, onRoad, onLane, stairDir, stairX, sus, rear, rLim, isle, POLES, line, POOL, TVS, TVG, MAT, get tv() { return tv; }, STOP, pts, M, kerb, oppAt, lightOf, snd, opp: () => opp, OPL, camera: cam, get res() { return res; }, S, keys, step, draw, hud, play, reset, EV, hwAt, scene, renderer, K, idx, ents: () => ents, leg: n => startLeg = n };
   let sm = 1 / 60; const loop = now => { requestAnimationFrame(loop); const raw = Math.min(.05, (now - last) / 1000), dt = sm = Math.abs(raw - sm) > .012 ? raw : sm + (raw - sm) * .2; if (S.mode === 'play' && now - last < 200) quality(now - last); last = now; if (window.bkk.manual) return; if (S.mode === 'play' || S.mode === 'menu') step(dt); if (S.mode === 'menu' && IMG.hero) return view(); draw(dt); if (S.mode !== 'menu' && S.mode !== 'net') hud(); }; requestAnimationFrame(loop);
 }
 Promise.all([loadArt(), Promise.race([document.fonts ? document.fonts.load('600 60px Kanit', 'กขค').catch(() => { }) : 0, new Promise(r => setTimeout(r, 2500))])]).then(start);
