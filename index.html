@@ -120,6 +120,11 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 @media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#score{font-size:22px}#sig{right:calc(132px + env(safe-area-inset-right))}}
 @media(pointer:coarse) and (max-width:600px) and (orientation:portrait){.fp.chase #speed{top:calc(264px + env(safe-area-inset-top))}}
 @media(pointer:coarse){#hud.chase:before{box-shadow:inset 5px 0 #2850ff,inset -5px 0 #ff2020,inset 26px 0 22px -20px #2850ff,inset -26px 0 22px -20px #ff2020;animation-name:cops}@keyframes cops{50%{box-shadow:inset 5px 0 #ff2020,inset -5px 0 #2850ff,inset 26px 0 22px -20px #ff2020,inset -26px 0 22px -20px #2850ff}}}
+/* ไอเทมที่ออกฤทธิ์อยู่: ไอคอนกับแถบเวลา */
+#buffs{position:absolute;left:calc(214px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:5px}#buffs div{width:44px;height:44px;border-radius:10px;border:2px solid #ffd98a;background:#101820b0 center/74% no-repeat;position:relative;overflow:hidden}#buffs i{position:absolute;left:0;bottom:0;height:5px;background:#ffd23c}
+@media(pointer:coarse){#buffs{gap:3px;left:calc(14px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}#buffs div{width:32px;height:32px;border-width:1.5px;border-radius:8px}#buffs i{height:4px}}
+@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){#buffs{left:calc(178px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}#buffs div{width:28px;height:28px}}
+@media(pointer:coarse) and (orientation:portrait){#buffs{flex-wrap:wrap-reverse;max-width:88px;bottom:calc(14px + env(safe-area-inset-bottom))}#buffs div{width:27px;height:27px}}
 </style>
 </head>
 <body>
@@ -130,7 +135,7 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
     <div id="time">60</div>
     <div id="meter"><div id="score">0</div><div id="cash">0 ฿</div><div id="hearts" aria-label="หมวกกันน็อกที่เหลือ"><i></i><i></i><i></i></div></div>
   </div>
-  <canvas id="map" width="400" height="400" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
+  <canvas id="map" width="400" height="400" aria-label="แผนที่เส้นทาง"></canvas><div id="sig"><i></i><b></b></div><div id="nav"></div><div id="bub"><b></b><b></b><b></b><b></b></div><div id="cop"><b></b><div><i></i></div></div><div id="tags"><b></b><b></b><b></b><b></b><b></b></div><ol id="board" class="hide"></ol><div id="toast"></div><div id="say" aria-live="polite"><p><b></b><span></span></p><p><b></b><span></span></p></div><div id="buffs"></div><div id="combo"><span></span><i></i></div><div id="pops"><b></b><b></b><b></b><b></b><b></b></div>
   <div id="speed"><span id="kmh">0</span> กม./ชม.<div id="turbo"><i></i></div></div>
 </div>
 <div id="touch">
@@ -160,11 +165,11 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <div id="load">กำลังสร้างกรุงเทพ...</div>
 <script src="lib/three.min.js?v=a13f10ad"></script>
 <script src="map.js?v=e3313769"></script>
-<script src="art/art.js?v=dbf92d1b"></script>
+<script src="art/art.js?v=d8cf5d46"></script>
 <script src="art/sound.js?v=3ec7ebaf"></script>
 <script src="art/ambient.js?v=2e09ff8a"></script>
-<script src="art/lines.js?v=61f11343"></script>
-<script src="art/voice.js?v=46e8a7f9"></script>
+<script src="art/lines.js?v=b5174681"></script>
+<script src="art/voice.js?v=41629592"></script>
 <script src="art/ads.js?v=b06b34b4"></script>
 <script src="art/tv.js?v=1518f074"></script>
 <script src="art/sat.js?v=35880e3b"></script>
@@ -172,7 +177,7 @@ button,#bS,a,summary{-webkit-tap-highlight-color:transparent;-webkit-touch-callo
 <script src="models.js?v=0eb19e5b"></script>
 <script src="post.js?v=a2dab290"></script>
 <script src="lib/peerjs.min.js?v=63e15ecc"></script>
-<script src="online.js?v=935c802b"></script>
-<script src="game.js?v=15613d97"></script>
+<script src="online.js?v=3d8fc8b7"></script>
+<script src="game.js?v=0379fb17"></script>
 </body>
 </html>

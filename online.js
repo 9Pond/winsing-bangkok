@@ -31,7 +31,7 @@ function Online(G) { // G = สิ่งที่เกมเปิดให้�
   function gone(id, c) { if (!host || c && conns.get(id) !== c) return; conns.delete(id); const p = P.get(id); if (!p) return; drop(p); P.delete(id); if (racing()) G.toast(p.n + ' หลุดไปแล้ว', '#ffb066', 1.6); tellRoom(); verdict(); }
   function hear(id, c, m) { // เจ้าของห้องรับจากเพื่อน
     if (!host || !m || typeof m !== 'object') return; const p = P.get(id);
-    if (m.t === 'hi') { if (p) return; if (m.v !== 2) return put(c, { t: 'no', w: 'เกมคนละเวอร์ชัน ให้ทุกคนรีเฟรชหน้าเว็บ' }); if (P.size >= MAX) return put(c, { t: 'no', w: 'ห้องเต็มแล้ว (สูงสุด 6 คน)' }); if (state !== 'lobby') return put(c, { t: 'no', w: 'ห้องนี้กำลังแข่งอยู่ รอรอบหน้า' }); let i = 0; while (rows().some(q => q.i === i)) i++; conns.set(id, c); P.set(id, mk(id, clean(m.n) || 'วิน', i)); put(c, { t: 'you', id }); G.beep(); return tellRoom(); }
+    if (m.t === 'hi') { if (p) return; if (m.v !== 3) return put(c, { t: 'no', w: 'เกมคนละเวอร์ชัน ให้ทุกคนรีเฟรชหน้าเว็บ' }); if (P.size >= MAX) return put(c, { t: 'no', w: 'ห้องเต็มแล้ว (สูงสุด 6 คน)' }); if (state !== 'lobby') return put(c, { t: 'no', w: 'ห้องนี้กำลังแข่งอยู่ รอรอบหน้า' }); let i = 0; while (rows().some(q => q.i === i)) i++; conns.set(id, c); P.set(id, mk(id, clean(m.n) || 'วิน', i)); put(c, { t: 'you', id }); G.beep(); return tellRoom(); }
     if (!p || conns.get(id) !== c) return; p.at = performance.now(); if (m.t === 's') take(p, m.s); else if (m.t === 'w') { if (racing()) { const w = G.world.clean(m); w.o = p.i; G.world.got(w); spread(w, id); } } else if (m.t === 'f' && state !== 'lobby' && !p.fin) { p.fin = num(m.ms, 1, 36e5); finished(p); } else if (m.t === 'y') { if (p.yt > p.at) return; p.yt = p.at + 900; const k = String(m.k).slice(0, 80); shout(p, k); all({ t: 'y', id, k }, id); }
   }
   const spread = (w, not) => { for (const [id, c] of conns) { const q = P.get(id); if (id !== not && q) put(c, G.world.cut(w, q.buf.length ? q.buf[q.buf.length - 1].d : G.S.d0)); } };
@@ -42,7 +42,7 @@ function Online(G) { // G = สิ่งที่เกมเปิดให้�
   // ---------- ผู้เข้าห้อง ----------
   function join(raw) {
     const k = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (k.length !== 5) return note('รหัสห้องมี 5 ตัว', true); close(); if (!window.Peer) return note('โหลดระบบออนไลน์ไม่ได้', true); const n = keepName(); code = k; state = 'wait'; note('กำลังเข้าห้อง ' + k + '...'); lobby(); const my = peer = new Peer({ debug: 0 }); joinT = setTimeout(() => peer === my && state === 'wait' && fail('ต่อกันไม่ติด เน็ตฝ่ายใดฝ่ายหนึ่งอาจบล็อก ลองสลับไปใช้เน็ตมือถือ'), 15000);
-    my.on('open', () => { if (peer !== my) return; const c = up = my.connect(PRE + k, { reliable: true, serialization: 'json' }); c.on('open', () => put(c, { t: 'hi', n, v: 2 })); c.on('data', m => peer === my && got(m)); c.on('close', () => peer === my && fail('เจ้าของห้องออกไปแล้ว')); });
+    my.on('open', () => { if (peer !== my) return; const c = up = my.connect(PRE + k, { reliable: true, serialization: 'json' }); c.on('open', () => put(c, { t: 'hi', n, v: 3 })); c.on('data', m => peer === my && got(m)); c.on('close', () => peer === my && fail('เจ้าของห้องออกไปแล้ว')); });
     my.on('error', e => { if (peer === my && state === 'wait') fail(why(e)); }); my.on('disconnected', () => { if (peer === my && state !== 'wait') try { my.reconnect(); } catch { } }); timer = setInterval(tick, 66);
   }
   function got(m) {
@@ -58,7 +58,7 @@ function Online(G) { // G = สิ่งที่เกมเปิดให้�
   // ---------- ระหว่างแข่ง ----------
   function go(ms, seed) { state = 'race'; results = null; startAt = performance.now() + ms; const r = rows().sort((a, b) => a.i - b.i); G.race(leg, r.findIndex(p => p.id === me), r.length, { seed, goal, me: P.get(me).i }); panel(); tell = 9; }
   let tell = 9; const wait = () => state === 'race' && performance.now() < startAt;
-  function take(p, s) { if (!Array.isArray(s)) return; const o = { t: performance.now(), d: num(s[0], 0, G.STOP[G.STOP.length - 1] + 60), x: num(s[1], -12, 40), v: num(s[2], -5, 45), lx: num(s[3], -9, 9), f: num(s[4], 0, 255) | 0, c: s.length > 6 ? [num(s[5], -200, 200), num(s[6], -12, 40)] : null }; p.at = o.t; p.buf.push(o); if (p.buf.length > 12) p.buf.shift(); }
+  function take(p, s) { if (!Array.isArray(s)) return; const o = { t: performance.now(), d: num(s[0], 0, G.STOP[G.STOP.length - 1] + 60), x: num(s[1], -12, 40), v: num(s[2], -5, 50), lx: num(s[3], -9, 9), f: num(s[4], 0, 255) | 0, c: s.length > 6 ? [num(s[5], -200, 200), num(s[6], -12, 40)] : null }; p.at = o.t; p.buf.push(o); if (p.buf.length > 12) p.buf.shift(); }
   let odd = false;
   function mates() { const now = performance.now(), o = []; for (const p of P.values()) { if (p.id === me) continue; const b = p.buf[p.buf.length - 1]; o.push(b ? { i: p.i, d: b.d + b.v * Math.min(.5, (now - b.t) / 1000 + .05), x: b.x, v: b.v } : { i: p.i, d: G.S.d0, x: 99, v: 0 }); } return o; }
   function tick() {
